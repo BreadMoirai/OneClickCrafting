@@ -50,13 +50,17 @@ public abstract class TestSuite {
       TestSingleplayerContext world = context.worldBuilder()
          .setUseConsistentSettings(true)
          .create();
+      prepareWorld(context, world);
+      return world;
+   }
+
+   public static void prepareWorld(ClientGameTestContext context, TestSingleplayerContext world) {
       world.getConnection().waitForChunksDownload();
       // @a required — runCommand runs as the server console (@s = server, not player)
       world.getServer().runCommand("time set day");
       // Suppress hunger drain so survival mechanics don't interfere with tests
       world.getServer().runCommand("effect give @a minecraft:saturation 1000000 255 true");
       context.waitTick();
-      return world;
    }
 
    /**

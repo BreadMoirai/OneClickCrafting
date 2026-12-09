@@ -4,6 +4,7 @@ import com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod;
 import com.github.breadmoirai.oneclickcrafting.testmod.inputhelper.VirtualKeyState;
 import com.github.breadmoirai.oneclickcrafting.testmod.context.CraftContext;
 import com.github.breadmoirai.oneclickcrafting.testmod.OneClickTests;
+import com.github.breadmoirai.oneclickcrafting.testmod.OutgoingPackets;
 import com.github.breadmoirai.oneclickcrafting.testmod.context.StonecutterContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -26,6 +27,10 @@ public class RepeatLastTests extends OneClickTests {
    /** Keep holding briefly after the last craft: releasing mid-attempt can leave the client inventory
     * out of sync with the server until the next repeat attempt resyncs it. */
    private static final int REPEAT_SETTLE_TICKS = 20;
+   /** Recipe placements allowed while repeat-crafting 9 stacks (576 items) with shift. A shift placement
+    * does not always fill the grid with full stacks, so a few dozen are normal; one per crafted item is the
+    * bug this guards against. */
+   private static final int MAX_FULL_INVENTORY_PLACEMENTS = 100;
 
    public RepeatLastTests(ClientGameTestContext context, TestSingleplayerContext world) {
       super(context, world);
@@ -103,15 +108,22 @@ public class RepeatLastTests extends OneClickTests {
          ctx.click(RIGHT);
          wait(2);
 
+         OutgoingPackets.takeRecipePlacements();
          input.holdShift();
          input.holdRepeatKey();
          waitUntil(mc -> inventoryCount(mc, ctx.outputItem) >= ctx.outputCount * 9 * 64, REPEAT_TIMEOUT_TICKS);
          wait(REPEAT_SETTLE_TICKS);
          input.releaseShift();
          input.releaseRepeatKey();
+         int placements = OutgoingPackets.takeRecipePlacements();
 
          ctx.close();
          assertInventoryExact(ctx.outputItem, ctx.outputCount * 9 * 64);
+         // The server sends a result slot update for every item a shift-click crafts. Taking each of those
+         // as a new result placed the recipe again per item and flooded the server.
+         if (placements > MAX_FULL_INVENTORY_PLACEMENTS) {
+            throw new AssertionError("Repeat placed the recipe " + placements + " times for 9 stacks of input");
+         }
 
          input.unbindRepeatKey();
          setRepeatDelay(6);

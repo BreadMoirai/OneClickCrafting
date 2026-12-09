@@ -30,12 +30,9 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
             ScreenKeyboardEvents.beforeKeyPress(screen)
                //$ if >= 1.21.9 '.register((screen2, key) -> {' else '.register((screen2, key, _, _) -> {'
                .register((screen2, key) -> {
-                  if (hasOp()) return;
                   //~ if >=1.21.9 'key' -> 'key.key()'
                   if (mod.input.repeatLast.guard(key.key())) return;
-                  if (isRepeating) return;
-                  isRepeating = true;
-                  fireRepeatCraft();
+                  onRepeatKeyPressed();
                });
             ScreenEvents.remove(screen).register(screen2 -> clearOp());
          }

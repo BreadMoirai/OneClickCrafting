@@ -1,18 +1,22 @@
 name: Publish Mod
 
 on:
-  pull_request:
+  # pull_request_target (not pull_request): fork PRs get a read-only token and no secrets.
+  # Safe because the job only runs after a maintainer has merged the PR.
+  pull_request_target:
     types: [ closed ]
+  # Manual publish. Always builds main, whichever branch the run is started from.
+  workflow_dispatch:
 
 env:
-  MOD_VERSION: 2.3.1
+  MOD_VERSION: 2.3.2
 
 permissions:
   contents: write
 
 jobs:
   build:
-    if: github.event.pull_request.merged == true
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -20,7 +24,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'main' || github.event.pull_request.merge_commit_sha }}
           submodules: true
 
       - name: Setup Java

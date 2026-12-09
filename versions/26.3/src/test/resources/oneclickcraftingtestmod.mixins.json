@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [],
   "client": [
+    "v26_1.OutgoingPacketsMixin",
     "v26_1.OverlayRecipeButtonRecipeAccessor",
     "v26_1.OverlayRecipeComponentButtonsAccessor",
     "v26_1.RecipeBookPageButtonsAccessor",

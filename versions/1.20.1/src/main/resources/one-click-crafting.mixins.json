@@ -5,6 +5,8 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [],
   "client": [
+    "AbstractContainerMenuAccessor",
+    "AbstractContainerMenuMixin",
     "KeyMappingAccessor",
     "v20_1.ClientPlayNetworkHandlerMixin",
     "v20_1.OverlayRecipeComponentMixin",

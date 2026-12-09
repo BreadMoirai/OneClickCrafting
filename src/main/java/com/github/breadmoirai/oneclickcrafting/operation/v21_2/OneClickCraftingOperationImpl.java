@@ -54,14 +54,14 @@ public class OneClickCraftingOperationImpl extends OneClickCraftingOperation {
       if (isDrop()) {
          if (isShift()) {
             debug("craft: drop stack (slot 0)");
-            getMod().inventory.dropStack(0);
+            getMod().inventory.dropResultStack(0);
          } else {
             debug("craft: drop item (slot 0)");
-            getMod().inventory.dropItem(0);
+            getMod().inventory.dropResultItem(0);
          }
       } else {
          debug("craft: shift-click (slot 0)");
-         getMod().inventory.shiftClickSlot(0);
+         getMod().inventory.shiftClickResult(0);
       }
       return true;
    }
