@@ -43,6 +43,9 @@ dependencies {
     testImplementation(sourceSets.main.get().output)
 }
 
+// Per-version minimum Fabric API for fabric.mod.json ("*" unless the version sets fabric_api_range).
+val fabricApiRange = (findProperty("fabric_api_range") ?: "*").toString()
+
 tasks {
     processResources {
         notCompatibleWithConfigurationCache("I don't know why...")
@@ -50,6 +53,7 @@ tasks {
         inputs.property("minecraft", project.property("minecraft_version_range"))
         inputs.property("yacl", project.property("yacl_version"))
         inputs.property("modmenu", project.property("modmenu_version"))
+        inputs.property("fabricApi", fabricApiRange)
 
         filesMatching("fabric.mod.json") {
             expand(
@@ -57,6 +61,7 @@ tasks {
                     "version" to project.property("mod.version"),
                     "minecraft" to project.property("minecraft_version_range"),
                     "yacl" to project.property("yacl_version").apply { this.toString().substringBefore('-') },
+                    "fabricApi" to fabricApiRange,
                     "modmenu" to project.property("modmenu_version").apply { this.toString().substringBefore('-') })
             )
         }

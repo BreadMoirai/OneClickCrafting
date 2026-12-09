@@ -3,6 +3,8 @@ package com.github.breadmoirai.oneclickcrafting.input;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+//? if >=26.4
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingContext;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -38,7 +40,10 @@ public class OneClickCraftingInput {
             InputConstants.UNKNOWN.getValue(),
             //$ if >=1.21.9 'category' else '"key.category.oneclickcrafting.keybindings"'
             category
-         ));
+         )
+         //? if >=26.4
+         , KeyMappingContext.IN_SCREEN // only used with a crafting screen open: no conflicts with in-game keys
+         );
          binding.setBind(mapping);
       }
    }
