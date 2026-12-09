@@ -6,6 +6,7 @@
   "mixins": [],
   "client": [
     "v21_9.InputConstantsMixin",
+    "v26_1.OutgoingPacketsMixin",
     "v26_1.OverlayRecipeButtonRecipeAccessor",
     "v26_1.OverlayRecipeComponentButtonsAccessor",
     "v26_1.RecipeBookPageButtonsAccessor",

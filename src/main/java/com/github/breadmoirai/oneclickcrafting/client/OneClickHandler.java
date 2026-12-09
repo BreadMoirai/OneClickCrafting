@@ -42,6 +42,16 @@ public abstract class OneClickHandler {
    }
 
    /**
+    * Starts repeating when the repeat key goes down. If a craft is still waiting on the server, it is not
+    * interrupted: marking the handler as repeating is enough for {@link #onCraftComplete()} to continue.
+    */
+   protected void onRepeatKeyPressed() {
+      if (isRepeating) return;
+      isRepeating = true;
+      if (!hasOp()) fireRepeatCraft();
+   }
+
+   /**
     * Called immediately after a craft cycle completes. If the repeat key is held and the
     * initial delay has elapsed, fires the next craft without waiting for the next tick.
     * Otherwise, resets state so {@link #tick()} can fire it once the delay elapses.

@@ -17,6 +17,12 @@ public interface OneClickEvents {
             listener.onResultSlotUpdate(stack);
          }
       });
+   Event<ContainerResync> CONTAINER_RESYNC = EventFactory.createArrayBacked(ContainerResync.class,
+      (listeners) -> () -> {
+         for (ContainerResync listener : listeners) {
+            listener.onContainerResync();
+         }
+      });
    Event<StonecutterClick> STONECUTTER_CLICK = EventFactory.createArrayBacked(StonecutterClick.class,
       (listeners) -> (selectedRecipe, button) -> {
          for (StonecutterClick listener : listeners) {
@@ -30,6 +36,13 @@ public interface OneClickEvents {
 
    interface ResultSlotUpdate {
       void onResultSlotUpdate(OneClickItemStack stack);
+   }
+
+   /**
+    * The server replaced the contents of the open container in one full sync.
+    */
+   interface ContainerResync {
+      void onContainerResync();
    }
 
    interface StonecutterClick {

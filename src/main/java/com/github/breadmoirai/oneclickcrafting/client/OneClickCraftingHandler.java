@@ -13,7 +13,25 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 
-public class OneClickCraftingHandler extends OneClickHandler implements OneClickEvents.RecipeClick, OneClickEvents.ResultSlotUpdate {
+public class OneClickCraftingHandler extends OneClickHandler implements OneClickEvents.RecipeClick, OneClickEvents.ResultSlotUpdate, OneClickEvents.ContainerResync {
+
+   /** Give up on a resync the server never sent (e.g. it rejected the click) after this many ticks. */
+   private static final int RESYNC_TIMEOUT_TICKS = 40;
+
+   /**
+    * Crafts sent to the server whose full container resync has not arrived yet. While the server crafts,
+    * it sends a result slot update for every item it makes; those updates are not a fresh result, so the
+    * handler ignores result updates until the resync shows the server is done.
+    */
+   private int pendingResyncs;
+   private int resyncWaitTicks;
+   /**
+    * The current operation has not yet decided whether to wait for a result update or take the result
+    * right away. The decision waits for the next tick, so the recipe placement (which a click on the recipe
+    * book sends after this handler runs) always reaches the server before the craft, and for any pending
+    * resync, so it is made from an up-to-date client inventory.
+    */
+   private boolean awaitingDecision;
 
    public OneClickCraftingHandler(OneClickCraftingMod mod) {
       super(mod);
@@ -23,20 +41,26 @@ public class OneClickCraftingHandler extends OneClickHandler implements OneClick
    public void onInitialize() {
       OneClickEvents.RECIPE_CLICK.register(this);
       OneClickEvents.RESULT_SLOT_UPDATE.register(this);
+      OneClickEvents.CONTAINER_RESYNC.register(this);
       ScreenEvents.BEFORE_INIT.register((_, screen, _, _) -> {
          if (screen instanceof InventoryScreen || screen instanceof CraftingScreen) {
-            ScreenEvents.afterTick(screen).register(_ -> tick());
+            ScreenEvents.afterTick(screen).register(_ -> {
+               tickResync();
+               if (hasOp() && awaitingDecision && pendingResyncs == 0) decide();
+               tick();
+            });
             ScreenKeyboardEvents.beforeKeyPress(screen)
                //$ if >= 1.21.9 '.register((screen2, key) -> {' else '.register((screen2, key, _, _) -> {'
                .register((screen2, key) -> {
-                  if (hasOp()) return;
                   //~ if >=1.21.9 'key' -> 'key.key()'
                   if (mod.input.repeatLast.guard(key.key())) return;
-                  if (isRepeating) return;
-                  isRepeating = true;
-                  fireRepeatCraft();
+                  onRepeatKeyPressed();
                });
-            ScreenEvents.remove(screen).register(_ -> clearOp());
+            ScreenEvents.remove(screen).register(_ -> {
+               clearOp();
+               pendingResyncs = 0;
+               awaitingDecision = false;
+            });
          }
       });
    }
@@ -50,16 +74,48 @@ public class OneClickCraftingHandler extends OneClickHandler implements OneClick
          clearOp();
          return;
       }
+      awaitingDecision = true;
+   }
+
+   /**
+    * Decides, from an up-to-date client inventory, whether the server will send a result slot update for
+    * the current operation or the result has to be taken right away.
+    */
+   private void decide() {
+      awaitingDecision = false;
       if (op.shouldWaitForResultSlotUpdate()) {
-         debug("onRecipeClick: waiting for result slot update");
+         debug("decide: waiting for result slot update");
          return;
       }
-      debug("onRecipeClick: crafting immediately (no slot update needed)");
-      op.craft();
+      debug("decide: crafting immediately (no slot update needed)");
+      craftAndComplete();
+   }
+
+   private void craftAndComplete() {
+      if (op.craft()) {
+         pendingResyncs++;
+         resyncWaitTicks = 0;
+      }
+      onCraftComplete();
+   }
+
+   @Override
+   public void onContainerResync() {
+      if (pendingResyncs == 0) return;
+      pendingResyncs--;
+      debug("onContainerResync: pendingResyncs=" + pendingResyncs);
+   }
+
+   private void tickResync() {
+      if (pendingResyncs == 0) return;
+      if (++resyncWaitTicks < RESYNC_TIMEOUT_TICKS) return;
+      debug("tickResync: no resync from the server after " + resyncWaitTicks + " ticks, continuing");
+      pendingResyncs = 0;
    }
 
    @Override
    protected void fireRepeatCraft() {
+      if (hasOp()) return;
       int recipe = mod.recipeBook.selectLast(mod.input.isShiftDown());
       debug("fireRepeatCraft: recipe=" + recipe);
       if (recipe == -1) return;
@@ -76,13 +132,17 @@ public class OneClickCraftingHandler extends OneClickHandler implements OneClick
          });
          return;
       }
+      if (pendingResyncs > 0) {
+         debug("onResultSlotUpdate(crafting): server is still finishing the last craft, ignoring " + stack);
+         return;
+      }
       if (!op.checkOutput(stack)) {
          debug(
             "onResultSlotUpdate(crafting): output mismatch (expected=" + op.getResult() + " got=" + stack + "), ignoring");
          return;
       }
       debug("onResultSlotUpdate(crafting): output matched " + stack + ", executing craft");
-      op.craft();
-      onCraftComplete();
+      awaitingDecision = false;
+      craftAndComplete();
    }
 }
