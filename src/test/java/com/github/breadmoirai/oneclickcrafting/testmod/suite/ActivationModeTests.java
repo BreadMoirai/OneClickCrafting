@@ -55,10 +55,10 @@ public class ActivationModeTests extends OneClickTests {
 
       for (CraftContext ctx : contexts) {
          ctx.prepare();
-         context.getInput().holdControl();
+         input.holdControl();
          ctx.click(RIGHT);
          wait(2);
-         context.getInput().releaseControl();
+         input.releaseControl();
          assertInventoryAtLeast(ctx.outputItem, ctx.outputCount);
          ctx.close();
       }
@@ -76,10 +76,10 @@ public class ActivationModeTests extends OneClickTests {
    public void alwaysOnCtrlHoldDisables() {
       for (CraftContext ctx : contexts) {
          ctx.prepare();
-         context.getInput().holdControl();
+         input.holdControl();
          ctx.click(RIGHT);
          wait(2);
-         context.getInput().releaseControl();
+         input.releaseControl();
          assertInventoryCount(ctx.outputItem, 0);
          ctx.close();
       }

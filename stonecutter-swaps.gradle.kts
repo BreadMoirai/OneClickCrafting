@@ -7,6 +7,13 @@ extra["swaps"] = mapOf(
     //   TestSingleplayerContext.getClientLevel() -> getConnection()
     // Entries are ordered NEWEST FIRST so switching down unwinds a twice-renamed symbol
     // (getClientWorld -> getClientLevel -> getConnection) newest-rename-first.
+    // MC 26.4 removed StonecutterMenu.getNumberOfVisibleRecipes(); use the visible recipe set size instead.
+    "26.4" to mapOf(
+        "menu.getNumberOfVisibleRecipes()" to "menu.getVisibleRecipes().size()",
+
+        "oneclickcrafting.recipebook.v26_1" to "oneclickcrafting.recipebook.v26_4",
+        "oneclickcrafting.testmod.recipebookhelper.v26_1" to "oneclickcrafting.testmod.recipebookhelper.v26_4",
+    ),
     "26.3" to mapOf(
         "InputConstants.Type.KEYSYM" to "InputConstants.Type.KEYBOARD",
         "getClientLevel" to "getConnection",

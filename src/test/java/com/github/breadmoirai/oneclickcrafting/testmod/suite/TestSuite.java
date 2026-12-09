@@ -72,7 +72,12 @@ public abstract class TestSuite {
     * client permanently showing the stale inventory.
     */
    protected void closeScreen() {
-      context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+      // MC 26.4 keeps the recipe overlay open after picking an entry, so the first Escape may only close it.
+      for (int attempt = 0; attempt < 3; attempt++) {
+         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+         wait(2);
+         if (context.computeOnClient(mc -> mc.gui.screen() == null)) break;
+      }
       context.waitFor(mc -> mc.gui.screen() == null);
       waitForServerMenuClosed();
    }

@@ -41,7 +41,7 @@ public class OneClickStonecutterImpl implements OneClickStonecutter {
       if (minecraft.level == null) return null;
       if (!(minecraft.gui.screen() instanceof StonecutterScreen stonecutterScreen)) return null;
       StonecutterMenu menu = stonecutterScreen.getMenu();
-      if (menu.getNumberOfVisibleRecipes() == 0) {
+      if (menu.getVisibleRecipes().size() == 0) {
          debug("onStonecutterClick: getAvailableRecipes() is empty, ignoring");
          return OneClickStonecutterRecipe.EMPTY;
       }

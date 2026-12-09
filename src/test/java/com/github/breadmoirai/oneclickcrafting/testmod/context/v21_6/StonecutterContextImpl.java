@@ -36,13 +36,13 @@ public class StonecutterContextImpl extends StonecutterContext {
             throw new AssertionError("clickRecipeButton: not in a StonecutterScreen");
          }
          StonecutterMenu menu = screen.getMenu();
-         if (menu.getNumberOfVisibleRecipes() == 0) {
+         if (menu.getVisibleRecipes().size() == 0) {
             throw new AssertionError("clickRecipeButton: no available recipes (input slot empty?)");
          }
-         if (recipeIndex >= menu.getNumberOfVisibleRecipes()) {
+         if (recipeIndex >= menu.getVisibleRecipes().size()) {
             throw new AssertionError(
                "clickRecipeButton: recipeIndex " + recipeIndex
-                  + " out of range, available=" + menu.getNumberOfVisibleRecipes());
+                  + " out of range, available=" + menu.getVisibleRecipes().size());
          }
          // StonecutterScreen draws recipe buttons at (x+52, y+14), 16×18 px each, 4 columns.
          // x = (screenWidth - 176) / 2,  y = (screenHeight - 166) / 2.
