@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.github.breadmoirai.oneclickcrafting.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [],
+  "client": [
+    "AbstractRecipeBookScreenAccessor",
+    "ClientRecipeBookAccessor",
+    "KeyMappingAccessor",
+    "v26_1.AbstractCraftingMenuMixin",
+    "v26_1.StonecutterMenuMixin",
+    "v26_4.AbstractRecipeBookScreenMixin",
+    "v26_4.IconRadioButtonMixin",
+    "v26_4.OverlayRecipeButtonMixin",
+    "v26_4.OverlayRecipeComponentMixin",
+    "v26_4.RecipeBookComponentAccessor",
+    "v26_4.RecipeButtonMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

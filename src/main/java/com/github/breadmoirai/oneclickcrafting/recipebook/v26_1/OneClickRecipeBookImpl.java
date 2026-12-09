@@ -1,5 +1,5 @@
-//? >=26.1 {
-package com.github.breadmoirai.oneclickcrafting.recipebook.v26_1;
+//? >=26.1 <26.4 {
+/*package com.github.breadmoirai.oneclickcrafting.recipebook.v26_4;
 
 import com.github.breadmoirai.oneclickcrafting.item.OneClickItemStack;
 import com.github.breadmoirai.oneclickcrafting.mixin.AbstractRecipeBookScreenAccessor;
@@ -49,4 +49,4 @@ public class OneClickRecipeBookImpl implements OneClickRecipeBook {
    }
 }
 
-//?}
+*///?}

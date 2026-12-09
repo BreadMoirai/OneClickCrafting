@@ -1,5 +1,5 @@
-//? >=1.21.9 {
-package com.github.breadmoirai.oneclickcrafting.mixin.v21_9;
+//? >=1.21.9 <26.4 {
+/*package com.github.breadmoirai.oneclickcrafting.mixin.v21_9;
 
 import com.github.breadmoirai.oneclickcrafting.config.OneClickCraftingConfig;
 import com.github.breadmoirai.oneclickcrafting.event.OneClickEvents;
@@ -47,4 +47,4 @@ public abstract class RecipeBookPageMixin {
       }
    }
 }
-//?}
+*///?}

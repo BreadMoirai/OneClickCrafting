@@ -21,6 +21,15 @@ public abstract class InputHelper {
       this.context = context;
    }
 
+   // Fabric's TestInput.holdControl() presses Cmd (LSUPER) on macOS, but the mod checks Ctrl.
+   public void holdControl() {
+      keyDown(InputConstants.KEY_LCONTROL);
+   }
+
+   public void releaseControl() {
+      keyUp(InputConstants.KEY_LCONTROL);
+   }
+
    public void holdShift() {
       keyDown(InputConstants.KEY_LSHIFT);
    }

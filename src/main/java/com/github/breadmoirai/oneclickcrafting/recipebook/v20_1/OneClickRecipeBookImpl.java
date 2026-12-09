@@ -1,5 +1,5 @@
 //? <1.21.1 {
-/*package com.github.breadmoirai.oneclickcrafting.recipebook.v26_1;
+/*package com.github.breadmoirai.oneclickcrafting.recipebook.v26_4;
 
 import com.github.breadmoirai.oneclickcrafting.item.OneClickItemStack;
 import com.github.breadmoirai.oneclickcrafting.mixin.v21_1.RecipeBookComponentAccessor;
