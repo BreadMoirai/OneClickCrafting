@@ -15,6 +15,7 @@ import static com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod
 public class OneClickStonecuttingHandler extends OneClickHandler implements OneClickEvents.StonecutterClick, OneClickEvents.ResultSlotUpdate {
 
    private int lastSelected;
+   private OneClickStonecutterRecipe lastRecipe;
 
    public OneClickStonecuttingHandler(OneClickCraftingMod mod) {
       super(mod);
@@ -81,10 +82,18 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
       setOp(OneClickStonecuttingOperation.create(mod, selectedRecipe, recipe, button));
       if (op.notValid()) {
          debug("onStonecutterClick: operation invalid, discarding");
+         if (recipe == OneClickStonecutterRecipe.EMPTY) {
+            // The recipe list was empty: record what the client holds, to tell "out of material" from "input not confirmed yet".
+            debug("onStonecutterClick: empty recipe list: slot0=" + mod.inventory.getSlot(0).count() + " "
+               + mod.inventory.getSlot(0).stack().getItem() + " slot1=" + mod.inventory.getSlot(1).count()
+               + " materialInInventory=" + (lastRecipe != null && mod.inventory.findMatchingSlot(lastRecipe.ingredient()) != -1)
+               + " isRepeating=" + isRepeating);
+         }
          clearOp();
          return;
       }
       debug("onStonecutterClick: operation valid, waiting for result slot update");
       lastSelected = selectedRecipe;
+      lastRecipe = recipe;
    }
 }
