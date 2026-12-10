@@ -2,6 +2,7 @@
 /*package com.github.breadmoirai.oneclickcrafting.mixin.v21_2;
 
 import com.github.breadmoirai.oneclickcrafting.event.OneClickEvents;
+import com.github.breadmoirai.oneclickcrafting.client.StonecutterDebug;
 import com.github.breadmoirai.oneclickcrafting.item.OneClickItemStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -25,6 +26,8 @@ public class ClientPlayNetworkHandlerMixin {
          if (packet.getSlot() == 0)
             OneClickEvents.RESULT_SLOT_UPDATE.invoker().onResultSlotUpdate(new OneClickItemStack(packet.getItem()));
       } else if (screen instanceof StonecutterScreen) {
+         if (packet.getSlot() == 0)
+            StonecutterDebug.stonecutterSlotSet(0, packet.getItem());
          if (packet.getSlot() == 1)
             OneClickEvents.RESULT_SLOT_UPDATE.invoker().onResultSlotUpdate(new OneClickItemStack(packet.getItem()));
       }
