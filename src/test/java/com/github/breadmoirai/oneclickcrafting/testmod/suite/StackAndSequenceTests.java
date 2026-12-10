@@ -42,6 +42,9 @@ public class StackAndSequenceTests extends OneClickTests {
          ctx.click(RIGHT);
          wait(2);
 
+         // Close only once the last result has reached the client: closing first lets the server move
+         // items under a container id the client has already dropped, leaving its inventory stale.
+         assertInventoryAtLeast(ctx.outputItem, ctx.outputCount * 3);
          ctx.close();
          assertInventoryExact(ctx.outputItem, ctx.outputCount * 3);
       }
@@ -61,6 +64,7 @@ public class StackAndSequenceTests extends OneClickTests {
             wait(2);
          }
 
+         assertInventoryAtLeast(ctx.outputItem, ctx.outputCount * CRAFTS);
          ctx.close();
          assertInventoryExact(ctx.outputItem, ctx.outputCount * CRAFTS);
       }
