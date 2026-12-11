@@ -85,6 +85,11 @@ public abstract class OneClickHandler {
       return this.op != null;
    }
 
+   /** Whether a craft is still in flight (waiting on the server or on the client to catch up). */
+   public boolean isBusy() {
+      return hasOp();
+   }
+
    protected OneClickOperation getOp() {
       return this.op;
    }

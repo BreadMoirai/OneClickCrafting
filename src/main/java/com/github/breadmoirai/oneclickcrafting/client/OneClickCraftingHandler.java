@@ -66,6 +66,11 @@ public class OneClickCraftingHandler extends OneClickHandler implements OneClick
    }
 
    @Override
+   public boolean isBusy() {
+      return super.isBusy() || awaitingDecision || pendingResyncs > 0;
+   }
+
+   @Override
    public void onRecipeClick(int recipe, int button) {
       debug("onRecipeClick: recipe=" + recipe + " button=" + button);
       setOp(OneClickCraftingOperation.create(mod, recipe, button));

@@ -1,5 +1,6 @@
 package com.github.breadmoirai.oneclickcrafting.testmod.suite;
 
+import com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod;
 import com.github.breadmoirai.oneclickcrafting.testmod.ConfigHelper;
 import com.github.breadmoirai.oneclickcrafting.testmod.inputhelper.VirtualKeyState;
 import com.github.breadmoirai.oneclickcrafting.testmod.recipebookhelper.RecipeBookHelper;
@@ -75,7 +76,22 @@ public abstract class TestSuite {
     * {@code InventoryMenu.transferState} then marks them as already synced — leaving the
     * client permanently showing the stale inventory.
     */
+   /** Upper bound for a craft to finish on its own; a slow runner needs far less than this. */
+   private static final int CRAFT_FINISH_TIMEOUT_TICKS = 100;
+
+   /**
+    * Waits for every in-flight craft to finish. Closing the screen while a craft is still on its way to the
+    * server sends the close in the same tick as the craft, and the client can miss the server's update.
+    */
+   protected void waitForCraftsToFinish() {
+      waitUntil(mc -> {
+         OneClickCraftingMod mod = OneClickCraftingMod.getInstance();
+         return !mod.craftingHandler.isBusy() && !mod.stonecuttingHandler.isBusy();
+      }, CRAFT_FINISH_TIMEOUT_TICKS);
+   }
+
    protected void closeScreen() {
+      waitForCraftsToFinish();
       // MC 26.4 keeps the recipe overlay open after picking an entry, so the first Escape may only close it.
       for (int attempt = 0; attempt < 3; attempt++) {
          context.getInput().pressKey(InputConstants.KEY_ESCAPE);
