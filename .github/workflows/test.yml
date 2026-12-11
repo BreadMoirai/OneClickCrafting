@@ -3,10 +3,39 @@ name: Test
 on: [ pull_request ]
 
 jobs:
-  test:
+  # Reads the Minecraft versions from settings.gradle.kts so this list can't drift from the build.
+  # Versions before 1.21.4 have no client game test API (see hasClientGameTestApi in build.gradle.kts).
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+
+      - name: List versions with client game tests
+        id: list
+        run: |
+          matrix=$(grep -E '^\s*versions\(' settings.gradle.kts \
+            | grep -oE '"[0-9][^"]*"' | tr -d '"' \
+            | while read -r v; do
+                [ "$(printf '%s\n1.21.4\n' "$v" | sort -V | head -n1)" = "1.21.4" ] && echo "$v"
+              done \
+            | jq -R . | jq -sc .)
+          echo "matrix=$matrix" | tee -a "$GITHUB_OUTPUT"
+          [ "$matrix" != "[]" ]
+
+  client-tests:
+    name: Client tests (${{ matrix.mc }})
+    needs: versions
     runs-on: ubuntu-latest
     # A Minecraft client that fails to start can hang instead of exiting; don't burn the 6h default.
-    timeout-minutes: 60
+    timeout-minutes: 30
+    strategy:
+      # One version failing must not cancel the rest, and each can be re-run on its own.
+      fail-fast: false
+      matrix:
+        mc: ${{ fromJSON(needs.versions.outputs.matrix) }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v6
@@ -27,7 +56,15 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers
 
       # Loom runs each client under xvfb-run on CI, so no display setup is needed here.
-      # Capped workers: each client is memory/GPU heavy and too many in parallel can hang.
-      # --continue so one failing version doesn't hide the results of the others.
       - name: Run Client Game Tests
-        run: bash ./gradlew runTestClient --max-workers=2 --continue
+        run: bash ./gradlew :${{ matrix.mc }}:runTestClient
+
+  # Stable `test` check for branch protection: passes only if every version passed.
+  test:
+    if: always()
+    needs: [ versions, client-tests ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all versions to pass
+        run: |
+          [ "${{ needs.versions.result }}" = "success" ] && [ "${{ needs.client-tests.result }}" = "success" ]
