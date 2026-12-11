@@ -9,22 +9,20 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.StonecutterScreen;
+import net.minecraft.world.item.ItemStack;
 
 import static com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod.debug;
 
-public class OneClickStonecuttingHandler extends OneClickHandler implements OneClickEvents.StonecutterClick, OneClickEvents.ResultSlotUpdate {
+public class OneClickStonecuttingHandler extends OneClickHandler implements OneClickEvents.StonecutterClick, OneClickEvents.ResultSlotUpdate, OneClickEvents.ContainerResync {
 
-   /** Give up retrying a repeat whose recipe list stays empty after this many ticks. */
-   private static final int REPEAT_RETRY_TIMEOUT_TICKS = 40;
+   /** Give up on a result the server never sent (e.g. it rejected the click) after this many ticks. */
+   private static final int RESULT_TIMEOUT_TICKS = 40;
 
    private int lastSelected;
    private OneClickStonecutterRecipe lastRecipe;
-   /**
-    * Ticks spent retrying a repeat, or -1 when not retrying. A repeat fires right after the refill, before
-    * the server has confirmed the new input, so the recipe list can be empty while material is left. That
-    * is not "out of material": try again on the next ticks instead of dropping the repeat.
-    */
-   private int repeatRetryTicks = -1;
+   private int resultWaitTicks;
+   /** The current operation has not seen its first matching result from the server yet. */
+   private boolean awaitingFirstResult;
 
    public OneClickStonecuttingHandler(OneClickCraftingMod mod) {
       super(mod);
@@ -34,11 +32,12 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
    public void onInitialize() {
       OneClickEvents.STONECUTTER_CLICK.register(this);
       OneClickEvents.RESULT_SLOT_UPDATE.register(this);
+      OneClickEvents.CONTAINER_RESYNC.register(this);
       ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
          if (screen instanceof StonecutterScreen) {
             ScreenEvents.afterTick(screen).register(screen2 -> {
+               tickResultWait();
                tick();
-               retryRepeat();
             });
             ScreenKeyboardEvents.beforeKeyPress(screen)
                //$ if >= 1.21.9 '.register((screen2, key) -> {' else '.register((screen2, key, _, _) -> {'
@@ -47,38 +46,59 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
                   if (mod.input.repeatLast.guard(key.key())) return;
                   onRepeatKeyPressed();
                });
-            ScreenEvents.remove(screen).register(screen2 -> {
-               clearOp();
-               repeatRetryTicks = -1;
-            });
+            ScreenEvents.remove(screen).register(screen2 -> clearOp());
          }
       });
    }
 
+   /**
+    * Repeats the last recipe, but only once the client can see it. Right after a craft the server walks the
+    * client through intermediate container states (input slot empty, then refilled), and in between the
+    * client's recipe list is empty although material is left. Sending the click then would only be dropped
+    * (the client would not take the server's answer), so wait for the list instead of sending anything.
+    */
    @Override
-   public boolean isBusy() {
-      return super.isBusy() || repeatRetryTicks >= 0;
-   }
-
-   private void retryRepeat() {
-      if (repeatRetryTicks < 0) return;
-      if (!isRepeating || hasOp()) {
-         repeatRetryTicks = -1;
-         return;
+   protected RepeatAttempt tryRepeat() {
+      if (lastRecipe == null) return RepeatAttempt.EXHAUSTED;
+      OneClickStonecutterRecipe current = mod.stonecutter.getRecipe(lastSelected);
+      if (current == null) return RepeatAttempt.EXHAUSTED;
+      if (current == OneClickStonecutterRecipe.EMPTY) {
+         boolean materialLeft = isMaterialLeft();
+         debug("tryRepeat(stonecutter): recipe list empty, materialLeft=" + materialLeft);
+         return materialLeft ? RepeatAttempt.NOT_READY : RepeatAttempt.EXHAUSTED;
       }
-      if (++repeatRetryTicks > REPEAT_RETRY_TIMEOUT_TICKS) {
-         debug("retryRepeat(stonecutter): recipe list still empty after " + REPEAT_RETRY_TIMEOUT_TICKS + " ticks, giving up");
-         repeatRetryTicks = -1;
-         return;
-      }
-      fireRepeatCraft();
-   }
-
-   @Override
-   protected void fireRepeatCraft() {
-      if (hasOp()) return;
       debug("fireRepeatCraft(stonecutter): repeating recipe=" + lastSelected);
       mod.stonecutter.selectRecipe(lastSelected);
+      return hasOp() ? RepeatAttempt.FIRED : RepeatAttempt.EXHAUSTED;
+   }
+
+   /** Whether any of the recipe's input is on the client: in the input slot, the inventory, or on the cursor. */
+   private boolean isMaterialLeft() {
+      if (lastRecipe.ingredient().test(mod.inventory.getSlot(0))) return true;
+      if (mod.inventory.findMatchingSlot(lastRecipe.ingredient()) != -1) return true;
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player == null) return false;
+      ItemStack carried = minecraft.player.containerMenu.getCarried();
+      return !carried.isEmpty() && lastRecipe.ingredient().test(new OneClickItemStack(carried));
+   }
+
+   private void tickResultWait() {
+      if (!hasOp()) return;
+      if (awaitingFirstResult && !isMaterialLeft()) {
+         // The repeat fired from a stale recipe list after the last material was used: the server has nothing
+         // to cut, so no result is coming. This is the end of the repeat, not something to wait out.
+         debug("tickResultWait(stonecutter): no material left, nothing to wait for");
+         clearOp();
+         return;
+      }
+      if (++resultWaitTicks < RESULT_TIMEOUT_TICKS) return;
+      debug("tickResultWait(stonecutter): no result from the server after " + resultWaitTicks + " ticks, giving up");
+      clearOp();
+   }
+
+   @Override
+   public void onContainerResync() {
+      if (Minecraft.getInstance().gui.screen() instanceof StonecutterScreen) wakeRepeat();
    }
 
    @Override
@@ -89,6 +109,7 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
             Screen screen = Minecraft.getInstance().gui.screen();
             return screen instanceof StonecutterScreen;
          });
+         wakeRepeat();
          return;
       }
       if (!op.checkOutput(stack)) {
@@ -97,6 +118,7 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
          return;
       }
       debug("onResultSlotUpdate(stonecutter): output matched " + stack + ", executing craft");
+      awaitingFirstResult = false;
       if (op.craft()) {
          debug("onResultSlotUpdate(stonecutter): craft complete");
          onCraftComplete();
@@ -116,25 +138,12 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
       setOp(OneClickStonecuttingOperation.create(mod, selectedRecipe, recipe, button));
       if (op.notValid()) {
          debug("onStonecutterClick: operation invalid, discarding");
-         if (recipe == OneClickStonecutterRecipe.EMPTY) {
-            boolean materialLeft = lastRecipe != null && mod.inventory.findMatchingSlot(lastRecipe.ingredient()) != -1;
-            if (isRepeating && materialLeft) {
-               if (repeatRetryTicks < 0) repeatRetryTicks = 0;
-               debug("onStonecutterClick: recipe list empty but material is left, retrying (" + repeatRetryTicks + ")");
-            } else {
-               repeatRetryTicks = -1;
-            }
-            // The recipe list was empty: record what the client holds, to tell "out of material" from "input not confirmed yet".
-            debug("onStonecutterClick: empty recipe list: slot0=" + mod.inventory.getSlot(0).count() + " "
-               + mod.inventory.getSlot(0).stack().getItem() + " slot1=" + mod.inventory.getSlot(1).count()
-               + " materialInInventory=" + (lastRecipe != null && mod.inventory.findMatchingSlot(lastRecipe.ingredient()) != -1)
-               + " isRepeating=" + isRepeating);
-         }
          clearOp();
          return;
       }
       debug("onStonecutterClick: operation valid, waiting for result slot update");
-      repeatRetryTicks = -1;
+      resultWaitTicks = 0;
+      awaitingFirstResult = true;
       lastSelected = selectedRecipe;
       lastRecipe = recipe;
    }

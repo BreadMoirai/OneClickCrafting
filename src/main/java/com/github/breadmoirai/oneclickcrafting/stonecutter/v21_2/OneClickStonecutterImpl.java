@@ -43,6 +43,10 @@ public class OneClickStonecutterImpl implements OneClickStonecutter {
          debug("onStonecutterClick: getAvailableRecipes() is empty, ignoring");
          return OneClickStonecutterRecipe.EMPTY;
       }
+      if (recipeId < 0 || recipeId >= menu.getVisibleRecipes().size()) {
+         debug("onStonecutterClick: recipe index out of bounds, ignoring");
+         return OneClickStonecutterRecipe.EMPTY;
+      }
       SelectableRecipe.SingleInputEntry<StonecutterRecipe> entry = menu.getVisibleRecipes().entries().get(recipeId);
       ContextMap context = SlotDisplayContext.fromLevel(minecraft.level);
       ItemStack result = entry.recipe().optionDisplay().resolveForFirstStack(context);

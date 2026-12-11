@@ -119,12 +119,12 @@ public class OneClickCraftingHandler extends OneClickHandler implements OneClick
    }
 
    @Override
-   protected void fireRepeatCraft() {
-      if (hasOp()) return;
+   protected RepeatAttempt tryRepeat() {
       int recipe = mod.recipeBook.selectLast(mod.input.isShiftDown());
       debug("fireRepeatCraft: recipe=" + recipe);
-      if (recipe == -1) return;
+      if (recipe == -1) return RepeatAttempt.EXHAUSTED;
       OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(recipe, mod.config.isEnableLeftClick() ? 0 : 1);
+      return RepeatAttempt.FIRED;
    }
 
    @Override
