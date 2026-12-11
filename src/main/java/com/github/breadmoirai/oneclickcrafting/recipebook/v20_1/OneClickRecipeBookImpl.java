@@ -45,6 +45,23 @@ public class OneClickRecipeBookImpl implements OneClickRecipeBook {
    }
 
    @Override
+   public boolean canCraftLast() {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player == null) return false;
+      RecipeBookComponent recipeBook;
+      if (minecraft.gui.screen() instanceof InventoryScreen inv) {
+         recipeBook = inv.getRecipeBookComponent();
+      } else if (minecraft.gui.screen() instanceof CraftingScreen craft) {
+         recipeBook = craft.getRecipeBookComponent();
+      } else {
+         return false;
+      }
+      RecipeBookPage page = ((RecipeBookComponentAccessor) recipeBook).getRecipeBookPage();
+      if (page.getLastClickedRecipe() == null || page.getLastClickedRecipeCollection() == null) return false;
+      return page.getLastClickedRecipeCollection().isCraftable(page.getLastClickedRecipe());
+   }
+
+   @Override
    public OneClickItemStack recipeResult(int recipeId) {
       if (lastRecipeResult.isEmpty()) return null;
       return new OneClickItemStack(lastRecipeResult);

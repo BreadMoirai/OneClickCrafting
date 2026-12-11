@@ -119,7 +119,16 @@ public class OneClickCraftingHandler extends OneClickHandler implements OneClick
    }
 
    @Override
+   protected boolean canResumeRepeat() {
+      return mod.recipeBook.canCraftLast();
+   }
+
+   @Override
    protected RepeatAttempt tryRepeat() {
+      if (!mod.recipeBook.canCraftLast()) {
+         debug("tryRepeat(crafting): last recipe is not craftable");
+         return RepeatAttempt.EXHAUSTED;
+      }
       int recipe = mod.recipeBook.selectLast(mod.input.isShiftDown());
       debug("fireRepeatCraft: recipe=" + recipe);
       if (recipe == -1) return RepeatAttempt.EXHAUSTED;

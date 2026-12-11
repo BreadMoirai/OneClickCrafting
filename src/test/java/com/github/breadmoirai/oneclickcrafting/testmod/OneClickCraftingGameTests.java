@@ -49,6 +49,8 @@ public class OneClickCraftingGameTests implements FabricClientGameTest {
             repeatLastTests.repeatLastDropKeyDropsManyItems();
             repeatLastTests.repeatWaitsForStonecutterInput();
             repeatLastTests.repeatEndsWhenMaterialRunsOut();
+            repeatLastTests.repeatResumesWhenMaterialAppears();
+            repeatLastTests.repeatDoesNotResumeAfterKeyRelease();
 
             // Suite 6 (alt): Repeat last (bound to space)
             InputHelper.REPEAT_KEY_CODE = InputConstants.KEY_SPACE;

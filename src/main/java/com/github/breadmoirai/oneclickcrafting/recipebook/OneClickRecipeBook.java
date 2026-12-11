@@ -10,6 +10,12 @@ public interface OneClickRecipeBook {
 
    int selectLast(boolean isShift);
 
+   /**
+    * Whether the last recipe the player clicked can be crafted from what is in the inventory now. Has no side
+    * effects (unlike {@link #selectLast}, which places the recipe and plays a sound).
+    */
+   boolean canCraftLast();
+
    OneClickItemStack recipeResult(int recipeId);
 
 }

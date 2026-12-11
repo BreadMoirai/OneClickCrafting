@@ -72,6 +72,19 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
       return hasOp() ? RepeatAttempt.FIRED : RepeatAttempt.EXHAUSTED;
    }
 
+   @Override
+   protected boolean canResumeRepeat() {
+      return lastRecipe != null && isMaterialLeft();
+   }
+
+   /** The input slot is empty once the material ran out; put the new material in so the recipe list comes back. */
+   @Override
+   protected void onRepeatResume() {
+      if (lastRecipe == null) return;
+      if (mod.inventory.getSlot(0).count() > 0) return;
+      OneClickStonecuttingOperation.fillInput(mod, lastRecipe);
+   }
+
    /** Whether any of the recipe's input is on the client: in the input slot, the inventory, or on the cursor. */
    private boolean isMaterialLeft() {
       if (lastRecipe.ingredient().test(mod.inventory.getSlot(0))) return true;
@@ -89,6 +102,7 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
          // to cut, so no result is coming. This is the end of the repeat, not something to wait out.
          debug("tickResultWait(stonecutter): no material left, nothing to wait for");
          clearOp();
+         if (isRepeating) fireRepeatCraft();
          return;
       }
       if (++resultWaitTicks < RESULT_TIMEOUT_TICKS) return;

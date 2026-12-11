@@ -220,6 +220,62 @@ public class RepeatLastTests extends OneClickTests {
       setRepeatDelay(6);
    }
 
+   /**
+    * Running out of material does not end the repeat while the key is still held: when material shows up in
+    * the inventory later (here: given by command, standing in for a pickup), the repeat carries on.
+    */
+   public void repeatResumesWhenMaterialAppears() {
+      for (CraftContext ctx : contexts) {
+         input.bindRepeatKey();
+         setRepeatDelay(0);
+
+         ctx.prepare(1);
+         ctx.click(RIGHT);
+         wait(2);
+         assertInventoryExact(ctx.outputItem, ctx.outputCount);
+
+         input.holdRepeatKey();
+         wait(10);
+         // Out of material: nothing happens, and the key is still held.
+         assertInventoryExact(ctx.outputItem, ctx.outputCount);
+
+         giveItem(ctx.inputItem, ctx.inputCount * 2);
+         waitUntil(mc -> inventoryCount(mc, ctx.outputItem) >= ctx.outputCount * 3, REPEAT_TIMEOUT_TICKS);
+         wait(REPEAT_SETTLE_TICKS);
+         input.releaseRepeatKey();
+
+         ctx.close();
+         assertInventoryExact(ctx.outputItem, ctx.outputCount * 3);
+
+         input.unbindRepeatKey();
+         setRepeatDelay(6);
+      }
+   }
+
+   /** The same material arriving after the key was released must not start anything. */
+   public void repeatDoesNotResumeAfterKeyRelease() {
+      for (CraftContext ctx : contexts) {
+         input.bindRepeatKey();
+         setRepeatDelay(0);
+
+         ctx.prepare(1);
+         ctx.click(RIGHT);
+         wait(2);
+         input.holdRepeatKey();
+         wait(10);
+         input.releaseRepeatKey();
+         wait(2);
+
+         giveItem(ctx.inputItem, ctx.inputCount * 2);
+         wait(20);
+         assertInventoryExact(ctx.outputItem, ctx.outputCount, ctx.inputItem, ctx.inputCount * 2);
+
+         ctx.close();
+         input.unbindRepeatKey();
+         setRepeatDelay(6);
+      }
+   }
+
    public void repeatLastDropKeyDropsManyItems() {
       for (CraftContext ctx : contexts) {
          input.bindRepeatKey();

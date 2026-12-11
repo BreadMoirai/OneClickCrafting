@@ -26,6 +26,12 @@ public abstract class OneClickHandler {
    /** A repeat is due but the client is not ready for it yet; it is re-checked until it fires or times out. */
    private boolean repeatPending;
    private int repeatPendingTicks;
+   /**
+    * The repeat ran out of things to repeat while the key is still held. It keeps watching, and picks up again
+    * as soon as {@link #canResumeRepeat()} turns true (e.g. new material arrives in the inventory).
+    */
+   private boolean repeatWatching;
+   private boolean watchCanResume;
 
    public OneClickHandler(OneClickCraftingMod mod) {
       this.mod = mod;
@@ -43,9 +49,11 @@ public abstract class OneClickHandler {
          repeatDelayInitial = -1;
          repeatDelayInterval = -1;
          repeatPending = false;
+         repeatWatching = false;
          return;
       }
       if (repeatPending) tickPendingRepeat();
+      if (repeatWatching) tickWatchingRepeat();
       if (repeatDelayInitial > 0) {
          repeatDelayInitial--;
          if (repeatDelayInitial == 0) {
@@ -107,8 +115,20 @@ public abstract class OneClickHandler {
    protected final void fireRepeatCraft() {
       if (hasOp()) return;
       switch (tryRepeat()) {
-         case FIRED, EXHAUSTED -> repeatPending = false;
+         case FIRED -> {
+            repeatPending = false;
+            repeatWatching = false;
+         }
+         case EXHAUSTED -> {
+            repeatPending = false;
+            if (isRepeating && !repeatWatching) {
+               repeatWatching = true;
+               watchCanResume = canResumeRepeat();
+               debug("fireRepeatCraft: nothing left to repeat, watching while the key is held");
+            }
+         }
          case NOT_READY -> {
+            repeatWatching = false;
             if (!repeatPending) {
                repeatPending = true;
                repeatPendingTicks = 0;
@@ -116,6 +136,30 @@ public abstract class OneClickHandler {
             }
          }
       }
+   }
+
+   /**
+    * Whether there is something to repeat again. Must have no side effects: it is checked every tick while
+    * the repeat is watching. The repeat resumes when it turns from false to true, so a state that stays true
+    * but still cannot be repeated does not retry every tick.
+    */
+   protected abstract boolean canResumeRepeat();
+
+   /** Called just before a repeat resumes after running out; a handler can set up what it needs here. */
+   protected void onRepeatResume() {
+   }
+
+   private void tickWatchingRepeat() {
+      if (hasOp()) return;
+      boolean can = canResumeRepeat();
+      if (can && !watchCanResume) {
+         debug("repeat: material is available again, resuming");
+         repeatWatching = false;
+         onRepeatResume();
+         fireRepeatCraft();
+         return;
+      }
+      watchCanResume = can;
    }
 
    /** Call when the client's view changed in a way that may make a pending repeat ready. */
