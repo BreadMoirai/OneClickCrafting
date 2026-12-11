@@ -14,8 +14,17 @@ import static com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod
 
 public class OneClickStonecuttingHandler extends OneClickHandler implements OneClickEvents.StonecutterClick, OneClickEvents.ResultSlotUpdate {
 
+   /** Give up retrying a repeat whose recipe list stays empty after this many ticks. */
+   private static final int REPEAT_RETRY_TIMEOUT_TICKS = 40;
+
    private int lastSelected;
    private OneClickStonecutterRecipe lastRecipe;
+   /**
+    * Ticks spent retrying a repeat, or -1 when not retrying. A repeat fires right after the refill, before
+    * the server has confirmed the new input, so the recipe list can be empty while material is left. That
+    * is not "out of material": try again on the next ticks instead of dropping the repeat.
+    */
+   private int repeatRetryTicks = -1;
 
    public OneClickStonecuttingHandler(OneClickCraftingMod mod) {
       super(mod);
@@ -27,7 +36,10 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
       OneClickEvents.RESULT_SLOT_UPDATE.register(this);
       ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
          if (screen instanceof StonecutterScreen) {
-            ScreenEvents.afterTick(screen).register(screen2 -> tick());
+            ScreenEvents.afterTick(screen).register(screen2 -> {
+               tick();
+               retryRepeat();
+            });
             ScreenKeyboardEvents.beforeKeyPress(screen)
                //$ if >= 1.21.9 '.register((screen2, key) -> {' else '.register((screen2, key, _, _) -> {'
                .register((screen2, key) -> {
@@ -35,9 +47,31 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
                   if (mod.input.repeatLast.guard(key.key())) return;
                   onRepeatKeyPressed();
                });
-            ScreenEvents.remove(screen).register(screen2 -> clearOp());
+            ScreenEvents.remove(screen).register(screen2 -> {
+               clearOp();
+               repeatRetryTicks = -1;
+            });
          }
       });
+   }
+
+   @Override
+   public boolean isBusy() {
+      return super.isBusy() || repeatRetryTicks >= 0;
+   }
+
+   private void retryRepeat() {
+      if (repeatRetryTicks < 0) return;
+      if (!isRepeating || hasOp()) {
+         repeatRetryTicks = -1;
+         return;
+      }
+      if (++repeatRetryTicks > REPEAT_RETRY_TIMEOUT_TICKS) {
+         debug("retryRepeat(stonecutter): recipe list still empty after " + REPEAT_RETRY_TIMEOUT_TICKS + " ticks, giving up");
+         repeatRetryTicks = -1;
+         return;
+      }
+      fireRepeatCraft();
    }
 
    @Override
@@ -83,6 +117,13 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
       if (op.notValid()) {
          debug("onStonecutterClick: operation invalid, discarding");
          if (recipe == OneClickStonecutterRecipe.EMPTY) {
+            boolean materialLeft = lastRecipe != null && mod.inventory.findMatchingSlot(lastRecipe.ingredient()) != -1;
+            if (isRepeating && materialLeft) {
+               if (repeatRetryTicks < 0) repeatRetryTicks = 0;
+               debug("onStonecutterClick: recipe list empty but material is left, retrying (" + repeatRetryTicks + ")");
+            } else {
+               repeatRetryTicks = -1;
+            }
             // The recipe list was empty: record what the client holds, to tell "out of material" from "input not confirmed yet".
             debug("onStonecutterClick: empty recipe list: slot0=" + mod.inventory.getSlot(0).count() + " "
                + mod.inventory.getSlot(0).stack().getItem() + " slot1=" + mod.inventory.getSlot(1).count()
@@ -93,6 +134,7 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
          return;
       }
       debug("onStonecutterClick: operation valid, waiting for result slot update");
+      repeatRetryTicks = -1;
       lastSelected = selectedRecipe;
       lastRecipe = recipe;
    }
