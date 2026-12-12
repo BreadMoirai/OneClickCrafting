@@ -70,6 +70,7 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
       }
       debug("fireRepeatCraft(stonecutter): repeating recipe=" + lastSelected);
       mod.stonecutter.selectRecipe(lastSelected);
+      startOperation(lastSelected, mod.config.isEnableRightClick() ? 1 : 0);
       return hasOp() ? RepeatAttempt.FIRED : RepeatAttempt.EXHAUSTED;
    }
 
@@ -152,8 +153,12 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
 
    @Override
    public void onStonecutterClick(int selectedRecipe, int button) {
+      startOperation(selectedRecipe, button);
+   }
+
+   private void startOperation(int selectedRecipe, int button) {
       if (hasOp()) {
-         debug("onStonecutterClick: operation in progress, ignoring re-entrant selectRecipe call");
+         debug("onStonecutterClick: operation in progress, ignoring");
          return;
       }
       debug("onStonecutterClick: recipe=" + selectedRecipe + " button=" + button);
