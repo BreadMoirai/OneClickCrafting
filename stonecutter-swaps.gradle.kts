@@ -11,7 +11,7 @@ extra["swaps"] = mapOf(
     "26.4" to mapOf(
         "menu.getNumberOfVisibleRecipes()" to "menu.getVisibleRecipes().size()",
 
-        "oneclickcrafting.recipebook.v26_1" to "oneclickcrafting.recipebook.v26_4",
+        "oneclickcrafting.recipebook.placer.v21_9" to "oneclickcrafting.recipebook.placer.v26_4",
         "oneclickcrafting.testmod.recipebookhelper.v26_1" to "oneclickcrafting.testmod.recipebookhelper.v26_4",
     ),
     "26.3" to mapOf(
@@ -33,10 +33,7 @@ extra["swaps"] = mapOf(
         "handleInventoryMouseClick" to "handleContainerInput",
         "getHoverName()" to "getItemName()",
 
-        "oneclickcrafting.recipebook.v21_9" to "oneclickcrafting.recipebook.v26_1",
         "oneclickcrafting.stonecutter.v21_2" to "oneclickcrafting.stonecutter.v26_1",
-
-        "oneclickcrafting.operation.v21_2" to "oneclickcrafting.operation.v26_1",
 
         "oneclickcrafting.testmod.context.v21_9" to "oneclickcrafting.testmod.context.v26_1",
         "oneclickcrafting.testmod.recipebookhelper.v21_9" to "oneclickcrafting.testmod.recipebookhelper.v26_1",
@@ -48,7 +45,7 @@ extra["swaps"] = mapOf(
         "oneclickcrafting.testmod.inputhelper.v21_9" to "oneclickcrafting.testmod.inputhelper.v21_11",
     ),
     "1.21.9" to mapOf(
-        "oneclickcrafting.recipebook.v21_6" to "oneclickcrafting.recipebook.v21_9",
+        "oneclickcrafting.recipebook.placer.v21_6" to "oneclickcrafting.recipebook.placer.v21_9",
 
         "oneclickcrafting.testmod.context.v21_6" to "oneclickcrafting.testmod.context.v21_9",
         "oneclickcrafting.testmod.recipebookhelper.v21_6" to "oneclickcrafting.testmod.recipebookhelper.v21_9",
@@ -56,13 +53,12 @@ extra["swaps"] = mapOf(
     ),
     "1.21.2" to mapOf(
         "oneclickcrafting.stonecutter.v21_1" to "oneclickcrafting.stonecutter.v21_2",
-        "oneclickcrafting.operation.v21_1" to "oneclickcrafting.operation.v21_2",
-        "oneclickcrafting.recipebook.v21_1" to "oneclickcrafting.recipebook.v21_6",
+        "oneclickcrafting.recipebook.v20_1" to "oneclickcrafting.recipebook.v21_6",
+        "oneclickcrafting.recipebook.ref.v21_1" to "oneclickcrafting.recipebook.ref.v21_6",
     ),
     "1.21.1" to mapOf(
-        "oneclickcrafting.recipebook.v20_1" to "oneclickcrafting.recipebook.v21_1",
+        "oneclickcrafting.recipebook.ref.v20_1" to "oneclickcrafting.recipebook.ref.v21_1",
         "oneclickcrafting.mixin.v20_1" to "oneclickcrafting.mixin.v21_1",
         "oneclickcrafting.stonecutter.v20_1" to "oneclickcrafting.stonecutter.v21_1",
-        "oneclickcrafting.operation.v20_1" to "oneclickcrafting.operation.v21_1",
     ),
 )

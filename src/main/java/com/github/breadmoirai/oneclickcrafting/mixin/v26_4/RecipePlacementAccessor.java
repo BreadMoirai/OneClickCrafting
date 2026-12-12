@@ -1,5 +1,5 @@
-//? >=1.21.2 <=1.21.8 {
-/*package com.github.breadmoirai.oneclickcrafting.mixin.v21_2;
+//? >=26.4 {
+package com.github.breadmoirai.oneclickcrafting.mixin.v26_4;
 
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
@@ -9,14 +9,12 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(RecipeBookComponent.class)
-public interface RecipeBookComponentAccessor {
+public interface RecipePlacementAccessor {
    @Accessor
-   RecipeDisplayId getLastRecipe();
+   RecipeDisplayId getLastPlacedRecipe();
 
-   @Accessor
-   RecipeCollection getLastRecipeCollection();
-
+   // MC 26.4: tryPlaceRecipe no longer returns a boolean.
    @Invoker
-   boolean callTryPlaceRecipe(RecipeCollection collection, RecipeDisplayId recipeDisplayId);
+   void callTryPlaceRecipe(RecipeCollection collection, RecipeDisplayId recipeDisplayId, boolean shift);
 }
-*///?}
+//?}

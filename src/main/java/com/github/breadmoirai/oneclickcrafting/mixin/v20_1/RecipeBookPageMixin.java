@@ -3,7 +3,7 @@
 
 import com.github.breadmoirai.oneclickcrafting.config.OneClickCraftingConfig;
 import com.github.breadmoirai.oneclickcrafting.event.OneClickEvents;
-import com.github.breadmoirai.oneclickcrafting.recipebook.v26_4.OneClickRecipeBookImpl;
+import com.github.breadmoirai.oneclickcrafting.recipebook.ref.v21_6.OneClickRecipes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookPage;
 import net.minecraft.client.gui.screens.recipebook.RecipeButton;
@@ -32,15 +32,12 @@ public abstract class RecipeBookPageMixin {
          if (!button.isMouseOver(mouseX, mouseY)) continue;
          Recipe<?> recipe = button.getRecipe();
          if (recipe == null) return;
-         if (Minecraft.getInstance().level != null) {
-            OneClickRecipeBookImpl.lastRecipeResult = recipe.getResultItem(Minecraft.getInstance().level.registryAccess());
-         }
          if (btn == 1 && OneClickCraftingConfig.getInstance().isEnableRightClick() && button.isOnlyOption()) {
             this.lastClickedRecipe = recipe;
             this.lastClickedRecipeCollection = button.getCollection();
-            OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(0, 1);
+            OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(OneClickRecipes.of(recipe), 1);
          } else if (btn == 0) {
-            OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(0, 0);
+            OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(OneClickRecipes.of(recipe), 0);
          }
          return;
       }

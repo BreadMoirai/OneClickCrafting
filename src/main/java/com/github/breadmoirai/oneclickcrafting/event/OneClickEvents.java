@@ -1,14 +1,15 @@
 package com.github.breadmoirai.oneclickcrafting.event;
 
 import com.github.breadmoirai.oneclickcrafting.item.OneClickItemStack;
+import com.github.breadmoirai.oneclickcrafting.recipebook.OneClickRecipe;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 
 public interface OneClickEvents {
    Event<RecipeClick> RECIPE_CLICK = EventFactory.createArrayBacked(RecipeClick.class,
-      (listeners) -> (recipeId, button) -> {
+      (listeners) -> (recipe, button) -> {
          for (RecipeClick listener : listeners) {
-            listener.onRecipeClick(recipeId, button);
+            listener.onRecipeClick(recipe, button);
          }
       });
    Event<SlotUpdate> SLOT_UPDATE = EventFactory.createArrayBacked(SlotUpdate.class,
@@ -31,7 +32,7 @@ public interface OneClickEvents {
       });
 
    interface RecipeClick {
-      void onRecipeClick(int recipeId, int button);
+      void onRecipeClick(OneClickRecipe recipe, int button);
    }
 
    /**

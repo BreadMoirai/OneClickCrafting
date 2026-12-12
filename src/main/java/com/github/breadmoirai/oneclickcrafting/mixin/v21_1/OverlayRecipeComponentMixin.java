@@ -3,7 +3,7 @@
 
 import com.github.breadmoirai.oneclickcrafting.config.OneClickCraftingConfig;
 import com.github.breadmoirai.oneclickcrafting.event.OneClickEvents;
-import com.github.breadmoirai.oneclickcrafting.recipebook.v26_4.OneClickRecipeBookImpl;
+import com.github.breadmoirai.oneclickcrafting.recipebook.ref.v21_6.OneClickRecipes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.recipebook.OverlayRecipeComponent;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -34,10 +34,8 @@ public abstract class OverlayRecipeComponentMixin {
 
    @Inject(method = "mouseClicked(DDI)Z", at = @At(value = "RETURN", ordinal = 1))
    private void mouseClickedLeft(double x, double y, int button, CallbackInfoReturnable<Boolean> cir) {
-      if (this.lastRecipeClicked != null && Minecraft.getInstance().level != null) {
-         OneClickRecipeBookImpl.lastRecipeResult = this.lastRecipeClicked.value().getResultItem(Minecraft.getInstance().level.registryAccess());
-      }
-      OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(0, this.oneclick$originalButton);
+      if (this.lastRecipeClicked == null) return;
+      OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(OneClickRecipes.of(this.lastRecipeClicked), this.oneclick$originalButton);
    }
 }
 *///? }

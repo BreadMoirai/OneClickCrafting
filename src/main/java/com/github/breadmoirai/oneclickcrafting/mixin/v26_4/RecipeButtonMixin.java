@@ -3,6 +3,7 @@ package com.github.breadmoirai.oneclickcrafting.mixin.v26_4;
 
 import com.github.breadmoirai.oneclickcrafting.config.OneClickCraftingConfig;
 import com.github.breadmoirai.oneclickcrafting.event.OneClickEvents;
+import com.github.breadmoirai.oneclickcrafting.recipebook.ref.v21_6.OneClickRecipes;
 import com.github.breadmoirai.oneclickcrafting.input.MouseButtons;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.screens.recipebook.RecipeButton;
@@ -41,7 +42,7 @@ public abstract class RecipeButtonMixin extends AbstractButton {
    private void oneclick$onPress(InputWithModifiers input, CallbackInfo ci) {
       if (!(input instanceof MouseButtonEvent click)) return;
       RecipeButton self = (RecipeButton) (Object) this;
-      OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(self.getCurrentRecipe().index(), MouseButtons.toInternal(click.button()));
+      OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(OneClickRecipes.of(self.getCurrentRecipe()), MouseButtons.toInternal(click.button()));
    }
 }
 //?}

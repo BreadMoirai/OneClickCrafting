@@ -1,9 +1,10 @@
-//? <1.21.1 {
-/*package com.github.breadmoirai.oneclickcrafting.recipebook.v26_4;
+//? <1.21.2 {
+/*package com.github.breadmoirai.oneclickcrafting.recipebook.v21_6;
 
-import com.github.breadmoirai.oneclickcrafting.item.OneClickItemStack;
 import com.github.breadmoirai.oneclickcrafting.mixin.v21_1.RecipeBookComponentAccessor;
+import com.github.breadmoirai.oneclickcrafting.recipebook.OneClickRecipe;
 import com.github.breadmoirai.oneclickcrafting.recipebook.OneClickRecipeBook;
+import com.github.breadmoirai.oneclickcrafting.recipebook.ref.v21_6.OneClickRecipes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.sounds.SimpleSoundInstance;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
@@ -11,17 +12,14 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookPage;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
 
+// Before 1.21.2 the recipe book keeps the last clicked recipe in its page, and placing it is a packet the
+// server answers, so there is no need to wait for a result slot update before taking the result.
 public class OneClickRecipeBookImpl implements OneClickRecipeBook {
-
-   public static ItemStack lastRecipeResult = ItemStack.EMPTY;
-
    @Override
-   public int selectLast(boolean isShift) {
+   public OneClickRecipe selectLast(boolean isShift) {
       Minecraft minecraft = Minecraft.getInstance();
-      if (minecraft.player == null) return -1;
+      if (minecraft.player == null) return null;
       RecipeBookComponent recipeBook;
       int containerId;
       if (minecraft.gui.screen() instanceof InventoryScreen inv) {
@@ -31,17 +29,14 @@ public class OneClickRecipeBookImpl implements OneClickRecipeBook {
          recipeBook = craft.getRecipeBookComponent();
          containerId = craft.getMenu().containerId;
       } else {
-         return -1;
+         return null;
       }
       RecipeBookPage page = ((RecipeBookComponentAccessor) recipeBook).getRecipeBookPage();
-      Recipe<?> lastRecipe = page.getLastClickedRecipe();
-      if (lastRecipe == null) return -1;
-      if (minecraft.level != null) {
-         lastRecipeResult = lastRecipe.getResultItem(minecraft.level.registryAccess());
-      }
+      var lastRecipe = page.getLastClickedRecipe();
+      if (lastRecipe == null) return null;
       minecraft.gameMode.handlePlaceRecipe(containerId, lastRecipe, isShift);
       minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-      return 0;
+      return OneClickRecipes.of(lastRecipe);
    }
 
    @Override
@@ -62,9 +57,13 @@ public class OneClickRecipeBookImpl implements OneClickRecipeBook {
    }
 
    @Override
-   public OneClickItemStack recipeResult(int recipeId) {
-      if (lastRecipeResult.isEmpty()) return null;
-      return new OneClickItemStack(lastRecipeResult);
+   public boolean canCraftMore(OneClickRecipe recipe) {
+      return false;
+   }
+
+   @Override
+   public boolean waitsForResult() {
+      return false;
    }
 }
 *///? }

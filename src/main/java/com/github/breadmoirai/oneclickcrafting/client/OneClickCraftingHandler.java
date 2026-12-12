@@ -3,6 +3,7 @@ package com.github.breadmoirai.oneclickcrafting.client;
 import com.github.breadmoirai.oneclickcrafting.event.OneClickEvents;
 import com.github.breadmoirai.oneclickcrafting.item.OneClickItemStack;
 import com.github.breadmoirai.oneclickcrafting.operation.OneClickCraftingOperation;
+import com.github.breadmoirai.oneclickcrafting.recipebook.OneClickRecipe;
 
 import static com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod.debug;
 
@@ -72,8 +73,8 @@ public class OneClickCraftingHandler extends OneClickHandler implements OneClick
    }
 
    @Override
-   public void onRecipeClick(int recipe, int button) {
-      debug("onRecipeClick: recipe=" + recipe + " button=" + button);
+   public void onRecipeClick(OneClickRecipe recipe, int button) {
+      debug("onRecipeClick: recipe=" + recipe.id() + " button=" + button);
       setOp(OneClickCraftingOperation.create(mod, recipe, button));
       if (op.notValid()) {
          debug("onRecipeClick: operation invalid, discarding");
@@ -130,9 +131,9 @@ public class OneClickCraftingHandler extends OneClickHandler implements OneClick
          debug("tryRepeat(crafting): last recipe is not craftable");
          return RepeatAttempt.EXHAUSTED;
       }
-      int recipe = mod.recipeBook.selectLast(mod.input.isShiftDown());
-      debug("fireRepeatCraft: recipe=" + recipe);
-      if (recipe == -1) return RepeatAttempt.EXHAUSTED;
+      OneClickRecipe recipe = mod.recipeBook.selectLast(mod.input.isShiftDown());
+      debug("fireRepeatCraft: recipe=" + (recipe == null ? null : recipe.id()));
+      if (recipe == null) return RepeatAttempt.EXHAUSTED;
       OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(recipe, mod.config.isEnableLeftClick() ? 0 : 1);
       return RepeatAttempt.FIRED;
    }

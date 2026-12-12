@@ -3,6 +3,7 @@
 
 import com.github.breadmoirai.oneclickcrafting.config.OneClickCraftingConfig;
 import com.github.breadmoirai.oneclickcrafting.event.OneClickEvents;
+import com.github.breadmoirai.oneclickcrafting.recipebook.ref.v21_6.OneClickRecipes;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookPage;
 import net.minecraft.client.gui.screens.recipebook.RecipeButton;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
@@ -37,9 +38,9 @@ public abstract class RecipeBookPageMixin {
          if (btn == 1 && OneClickCraftingConfig.getInstance().isEnableRightClick() && button.isOnlyOption()) {
             this.lastClickedRecipe = button.getCurrentRecipe();
             this.lastClickedRecipeCollection = button.getCollection();
-            OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(button.getCurrentRecipe().index(), 1);
+            OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(OneClickRecipes.of(button.getCurrentRecipe()), 1);
          } else if (btn == 0) {
-            OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(button.getCurrentRecipe().index(), 0);
+            OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(OneClickRecipes.of(button.getCurrentRecipe()), 0);
          }
          return;
       }

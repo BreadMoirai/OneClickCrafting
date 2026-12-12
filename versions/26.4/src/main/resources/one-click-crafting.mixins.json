@@ -9,12 +9,13 @@
     "AbstractContainerMenuMixin",
     "AbstractRecipeBookScreenAccessor",
     "ClientRecipeBookAccessor",
+    "RecipeBookComponentAccessor",
     "KeyMappingAccessor",
     "v26_4.AbstractRecipeBookScreenMixin",
     "v26_4.IconRadioButtonMixin",
     "v26_4.OverlayRecipeButtonMixin",
     "v26_4.OverlayRecipeComponentMixin",
-    "v26_4.RecipeBookComponentAccessor",
+    "v26_4.RecipePlacementAccessor",
     "v26_4.RecipeButtonMixin"
   ],
   "injectors": {

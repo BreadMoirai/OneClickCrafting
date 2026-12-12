@@ -9,13 +9,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(RecipeBookComponent.class)
-public interface RecipeBookComponentAccessor {
-   @Accessor
-   RecipeDisplayId getLastRecipe();
-
-   @Accessor
-   RecipeCollection getLastRecipeCollection();
-
+public interface RecipePlacementAccessor {
    @Invoker
    boolean callTryPlaceRecipe(RecipeCollection collection, RecipeDisplayId recipeDisplayId, boolean shift);
 }

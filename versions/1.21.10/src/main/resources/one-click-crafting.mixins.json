@@ -9,10 +9,11 @@
     "AbstractContainerMenuMixin",
     "AbstractRecipeBookScreenAccessor",
     "ClientRecipeBookAccessor",
+    "RecipeBookComponentAccessor",
     "KeyMappingAccessor",
     "v21_9.OverlayRecipeButtonMixin",
     "v21_9.OverlayRecipeComponentMixin",
-    "v21_9.RecipeBookComponentAccessor",
+    "v21_9.RecipePlacementAccessor",
     "v21_9.RecipeBookComponentMixin",
     "v21_9.RecipeBookPageMixin",
     "v21_9.StonecutterScreenMixin"
