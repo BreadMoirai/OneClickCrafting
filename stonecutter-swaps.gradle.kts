@@ -30,14 +30,12 @@ extra["swaps"] = mapOf(
         "KeyBindingHelper.registerKeyBinding" to "KeyMappingHelper.registerKeyMapping",
         "getClientWorld" to "getClientLevel",
         "ClickType" to "ContainerInput",
+        "handleInventoryMouseClick" to "handleContainerInput",
         "getHoverName()" to "getItemName()",
 
-        "oneclickcrafting.input.v21_9" to "oneclickcrafting.input.v26_1",
-        "oneclickcrafting.item.v21_9" to "oneclickcrafting.item.v26_1",
         "oneclickcrafting.recipebook.v21_9" to "oneclickcrafting.recipebook.v26_1",
         "oneclickcrafting.stonecutter.v21_2" to "oneclickcrafting.stonecutter.v26_1",
 
-        "oneclickcrafting.inventory.v21_2" to "oneclickcrafting.inventory.v26_1",
         "oneclickcrafting.operation.v21_2" to "oneclickcrafting.operation.v26_1",
 
         "oneclickcrafting.testmod.context.v21_9" to "oneclickcrafting.testmod.context.v26_1",
@@ -66,6 +64,5 @@ extra["swaps"] = mapOf(
         "oneclickcrafting.mixin.v20_1" to "oneclickcrafting.mixin.v21_1",
         "oneclickcrafting.stonecutter.v20_1" to "oneclickcrafting.stonecutter.v21_1",
         "oneclickcrafting.operation.v20_1" to "oneclickcrafting.operation.v21_1",
-        "oneclickcrafting.inventory.v20_1" to "oneclickcrafting.inventory.v21_2",
     ),
 )
