@@ -1,7 +1,7 @@
 //? >=26.4 {
 package com.github.breadmoirai.oneclickcrafting.mixin.v26_4;
 
-import com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod;
+import com.github.breadmoirai.oneclickcrafting.client.OneClickHooks;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
@@ -24,11 +24,9 @@ public abstract class AbstractRecipeBookScreenMixin {
    private void oneclick$swallowRepeatKey(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
       Object self = this;
       if (!(self instanceof InventoryScreen || self instanceof CraftingScreen)) return;
-      OneClickCraftingMod mod = OneClickCraftingMod.getInstance();
-      if (mod != null
-         && event.key() != InputConstants.UNKNOWN.getValue()
+      if (event.key() != InputConstants.UNKNOWN.getValue()
          && !((AbstractRecipeBookScreen<?>) self).isInputCaptured()
-         && mod.input.repeatLast.matches(event.key())) {
+         && OneClickHooks.isRepeatKey(event.key())) {
          cir.setReturnValue(true);
       }
    }

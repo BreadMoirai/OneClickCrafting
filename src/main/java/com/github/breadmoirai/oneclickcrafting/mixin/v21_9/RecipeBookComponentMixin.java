@@ -1,7 +1,7 @@
 //? >=1.21.9 <26.4 {
 /*package com.github.breadmoirai.oneclickcrafting.mixin.v21_9;
 
-import com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod;
+import com.github.breadmoirai.oneclickcrafting.client.OneClickHooks;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.input.KeyEvent;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,8 +17,7 @@ public class RecipeBookComponentMixin {
          target = "Lnet/minecraft/client/input/KeyEvent;isSelection()Z")
    )
    private boolean overrideIsSelection(KeyEvent event) {
-      OneClickCraftingMod mod = OneClickCraftingMod.getInstance();
-      if (event.isSelection() && mod != null && mod.input.repeatLast.matches(event.key())) {
+      if (event.isSelection() && OneClickHooks.isRepeatKey(event.key())) {
          return false;
       }
       return event.isSelection();

@@ -1,10 +1,7 @@
 //? 1.21.1 {
 /*package com.github.breadmoirai.oneclickcrafting.mixin.v21_1;
 
-import com.github.breadmoirai.oneclickcrafting.config.OneClickCraftingConfig;
-import com.github.breadmoirai.oneclickcrafting.event.OneClickEvents;
-import com.github.breadmoirai.oneclickcrafting.recipebook.ref.v21_6.OneClickRecipes;
-import net.minecraft.client.Minecraft;
+import com.github.breadmoirai.oneclickcrafting.client.OneClickHooks;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookPage;
 import net.minecraft.client.gui.screens.recipebook.RecipeButton;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
@@ -32,13 +29,13 @@ public abstract class RecipeBookPageMixin {
          if (!button.isMouseOver(mouseX, mouseY)) continue;
          RecipeHolder<?> recipe = button.getRecipe();
          if (recipe == null) return;
-         if (btn == 1 && OneClickCraftingConfig.getInstance().isEnableRightClick() && button.isOnlyOption()) {
+         int action = OneClickHooks.recipeButtonAction(btn, button.isOnlyOption());
+         // a right click on the only option has the book place it once this returns
+         if (action == 1) {
             this.lastClickedRecipe = recipe;
             this.lastClickedRecipeCollection = button.getCollection();
-            OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(OneClickRecipes.of(recipe), 1);
-         } else if (btn == 0) {
-            OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(OneClickRecipes.of(recipe), 0);
          }
+         if (action >= 0) OneClickHooks.recipeClicked(recipe, action);
          return;
       }
    }

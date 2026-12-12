@@ -1,10 +1,7 @@
 //? 1.21.1 {
 /*package com.github.breadmoirai.oneclickcrafting.mixin.v21_1;
 
-import com.github.breadmoirai.oneclickcrafting.config.OneClickCraftingConfig;
-import com.github.breadmoirai.oneclickcrafting.event.OneClickEvents;
-import com.github.breadmoirai.oneclickcrafting.recipebook.ref.v21_6.OneClickRecipes;
-import net.minecraft.client.Minecraft;
+import com.github.breadmoirai.oneclickcrafting.client.OneClickHooks;
 import net.minecraft.client.gui.screens.recipebook.OverlayRecipeComponent;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import org.spongepowered.asm.mixin.Mixin;
@@ -27,15 +24,13 @@ public abstract class OverlayRecipeComponentMixin {
    @ModifyVariable(method = "mouseClicked(DDI)Z", at = @At("HEAD"), argsOnly = true, ordinal = 0)
    private int overrideLeftClickCondition(int button) {
       this.oneclick$originalButton = button;
-      if (button == 1 && OneClickCraftingConfig.getInstance().isEnableRightClick())
-         return 0;
-      return button;
+      return OneClickHooks.asVanillaButton(button);
    }
 
    @Inject(method = "mouseClicked(DDI)Z", at = @At(value = "RETURN", ordinal = 1))
    private void mouseClickedLeft(double x, double y, int button, CallbackInfoReturnable<Boolean> cir) {
       if (this.lastRecipeClicked == null) return;
-      OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(OneClickRecipes.of(this.lastRecipeClicked), this.oneclick$originalButton);
+      OneClickHooks.recipeClicked(this.lastRecipeClicked, this.oneclick$originalButton);
    }
 }
 *///? }

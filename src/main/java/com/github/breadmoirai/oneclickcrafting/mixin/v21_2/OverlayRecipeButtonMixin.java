@@ -1,7 +1,7 @@
 //? <=1.21.8 {
 /*package com.github.breadmoirai.oneclickcrafting.mixin.v21_2;
 
-import com.github.breadmoirai.oneclickcrafting.config.OneClickCraftingConfig;
+import com.github.breadmoirai.oneclickcrafting.client.OneClickHooks;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,7 +14,7 @@ public abstract class OverlayRecipeButtonMixin extends AbstractWidget {
 
    @Override
    public boolean isValidClickButton(int button) {
-      if (button == 1 && OneClickCraftingConfig.getInstance().isEnableRightClick()) {
+      if (OneClickHooks.isCraftingRightClick(button)) {
          return true;
       }
       return super.isValidClickButton(button);

@@ -1,9 +1,7 @@
 //? >=26.4 {
 package com.github.breadmoirai.oneclickcrafting.mixin.v26_4;
 
-import com.github.breadmoirai.oneclickcrafting.config.OneClickCraftingConfig;
-import com.github.breadmoirai.oneclickcrafting.event.OneClickEvents;
-import com.github.breadmoirai.oneclickcrafting.recipebook.ref.v21_6.OneClickRecipes;
+import com.github.breadmoirai.oneclickcrafting.client.OneClickHooks;
 import com.github.breadmoirai.oneclickcrafting.input.MouseButtons;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.InputWithModifiers;
@@ -30,7 +28,7 @@ public abstract class OverlayRecipeButtonMixin extends AbstractWidget {
 
    @Override
    public boolean isValidClickButton(MouseButtonInfo buttonInfo) {
-      if (buttonInfo.button() == MouseButtons.RIGHT && OneClickCraftingConfig.getInstance().isEnableRightClick()) {
+      if (OneClickHooks.isCraftingRightClick(buttonInfo.button())) {
          return true;
       }
       return super.isValidClickButton(buttonInfo);
@@ -39,7 +37,7 @@ public abstract class OverlayRecipeButtonMixin extends AbstractWidget {
    @Inject(method = "onPress(Lnet/minecraft/client/input/InputWithModifiers;)V", at = @At("TAIL"))
    private void oneclick$onPress(InputWithModifiers input, CallbackInfo ci) {
       if (!(input instanceof MouseButtonEvent click)) return;
-      OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(OneClickRecipes.of(this.recipe), MouseButtons.toInternal(click.button()));
+      OneClickHooks.recipeClicked(this.recipe, MouseButtons.toInternal(click.button()));
    }
 }
 //?}

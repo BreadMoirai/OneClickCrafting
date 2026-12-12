@@ -1,13 +1,10 @@
 //? >=1.21.9 <26.4 {
 /*package com.github.breadmoirai.oneclickcrafting.mixin.v21_9;
 
-import com.github.breadmoirai.oneclickcrafting.config.OneClickCraftingConfig;
-import com.github.breadmoirai.oneclickcrafting.event.OneClickEvents;
-import com.github.breadmoirai.oneclickcrafting.recipebook.ref.v21_6.OneClickRecipes;
+import com.github.breadmoirai.oneclickcrafting.client.OneClickHooks;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookPage;
 import net.minecraft.client.gui.screens.recipebook.RecipeButton;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
-import com.github.breadmoirai.oneclickcrafting.input.MouseButtons;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.item.crafting.display.RecipeDisplayId;
 import org.jetbrains.annotations.Nullable;
@@ -37,13 +34,13 @@ public abstract class RecipeBookPageMixin {
    private void onButtonClicked(MouseButtonEvent click, int left, int top, int width, int height, boolean filtering, CallbackInfoReturnable<Boolean> cir) {
       for (RecipeButton button : this.buttons) {
          if (!button.isMouseOver(click.x(), click.y())) continue;
-         if (click.button() == MouseButtons.RIGHT && OneClickCraftingConfig.getInstance().isEnableRightClick() && button.isOnlyOption()) {
+         int action = OneClickHooks.recipeButtonAction(click.button(), button.isOnlyOption());
+         // a right click on the only option has the book place it once this returns
+         if (action == 1) {
             this.lastClickedRecipe = button.getCurrentRecipe();
             this.lastClickedRecipeCollection = button.getCollection();
-            OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(OneClickRecipes.of(button.getCurrentRecipe()), 1);
-         } else if (click.button() == MouseButtons.LEFT) {
-            OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(OneClickRecipes.of(button.getCurrentRecipe()), 0);
          }
+         if (action >= 0) OneClickHooks.recipeClicked(button.getCurrentRecipe(), action);
          return;
       }
    }
