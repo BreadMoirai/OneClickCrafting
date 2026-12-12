@@ -6,15 +6,12 @@ import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.gui.OptionListWidget;
 import dev.isxander.yacl3.gui.YACLScreen;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import com.github.breadmoirai.oneclickcrafting.testmod.clicks.v21_9.Clicks;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.TitleScreen;
-//? >=1.21.9 {
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.MouseButtonInfo;
-//? }
 
 import java.lang.reflect.Field;
 import java.util.List;
@@ -66,12 +63,7 @@ public class ConfigHelper {
                if ("one-click-crafting".equals(id)) {
                   int rowTop = (int) modList.getClass()
                      .getMethod("getRowTop", int.class).invoke(modList, i);
-                  //? >=1.21.9 {
-                  int rowHeight = (int) entry.getClass()
-                     .getMethod("getHeight").invoke(entry);
-                  //? } else {
-                  /*int rowHeight = 36; // ModMenu 15.x fixed row height
-                  *///? }
+                  int rowHeight = rowHeight(entry);
                   int listX = (int) modList.getClass()
                      .getMethod("getX").invoke(modList);
                   int listWidth = (int) modList.getClass()
@@ -104,11 +96,7 @@ public class ConfigHelper {
             }
             double cx = btn.getX() + btn.getWidth() / 2.0;
             double cy = btn.getY() + btn.getHeight() / 2.0;
-            //? >=1.21.9 {
-            btn.mouseClicked(new MouseButtonEvent(cx, cy, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
-            //? } else {
-            /*btn.mouseClicked(cx, cy, InputConstants.MOUSE_BUTTON_LEFT);
-            *///? }
+            Clicks.click(btn, cx, cy, InputConstants.MOUSE_BUTTON_LEFT);
          } catch (ReflectiveOperationException e) {
             throw new RuntimeException(e);
          }
@@ -157,13 +145,18 @@ public class ConfigHelper {
          OptionListWidget list = findOptionListWidget(screen);
          OptionListWidget.OptionEntry entry = findOptionEntry(list, label);
          var dim = entry.widget.getDimension();
-         //? >=1.21.9 {
-         entry.widget.mouseClicked(new MouseButtonEvent(dim.centerX(), dim.centerY(), new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
-         //? } else {
-         /*entry.widget.mouseClicked(dim.centerX(), dim.centerY(), InputConstants.MOUSE_BUTTON_LEFT);
-         *///? }
+         Clicks.click(entry.widget, dim.centerX(), dim.centerY(), InputConstants.MOUSE_BUTTON_LEFT);
       });
       context.waitTick();
+   }
+
+   /** ModMenu 15.x (before 1.21.9) has no getHeight on its list entries: its rows have a fixed height. */
+   private static int rowHeight(Object entry) throws ReflectiveOperationException {
+      try {
+         return (int) entry.getClass().getMethod("getHeight").invoke(entry);
+      } catch (NoSuchMethodException e) {
+         return 36;
+      }
    }
 
    public void setYaclToggle(String label, boolean desired) {

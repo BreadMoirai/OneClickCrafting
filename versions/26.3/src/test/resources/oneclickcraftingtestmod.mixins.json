@@ -10,7 +10,7 @@
     "v26_1.OverlayRecipeComponentButtonsAccessor",
     "v26_1.RecipeBookPageButtonsAccessor",
     "v26_1.RecipeBookPageOverlayAccessor",
-    "v26_3.InputConstantsMixin"
+    "InputConstantsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -35,7 +35,6 @@ extra["swaps"] = mapOf(
 
         "oneclickcrafting.stonecutter.v21_2" to "oneclickcrafting.stonecutter.v26_1",
 
-        "oneclickcrafting.testmod.context.v21_9" to "oneclickcrafting.testmod.context.v26_1",
         "oneclickcrafting.testmod.recipebookhelper.v21_9" to "oneclickcrafting.testmod.recipebookhelper.v26_1",
         "oneclickcrafting.testmod.inputhelper.v21_11" to "oneclickcrafting.testmod.inputhelper.v26_1",
     ),
@@ -51,7 +50,9 @@ extra["swaps"] = mapOf(
         "oneclickcrafting.input.screenkeys.v20_1" to "oneclickcrafting.input.screenkeys.v21_9",
         "DEFAULT_REPEAT_INTERVAL = 1" to "DEFAULT_REPEAT_INTERVAL = 0",
 
-        "oneclickcrafting.testmod.context.v21_6" to "oneclickcrafting.testmod.context.v21_9",
+        "oneclickcrafting.testmod.clicks.v21_4" to "oneclickcrafting.testmod.clicks.v21_9",
+        // InputConstants.MOD_SHIFT only exists from 1.21.9 on; GLFW_MOD_SHIFT, the value before it, is 1.
+        "MOD_SHIFT = 1;" to "MOD_SHIFT = InputConstants.MOD_SHIFT;",
         "oneclickcrafting.testmod.recipebookhelper.v21_6" to "oneclickcrafting.testmod.recipebookhelper.v21_9",
         "oneclickcrafting.testmod.inputhelper.v21_4" to "oneclickcrafting.testmod.inputhelper.v21_9",
     ),

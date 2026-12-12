@@ -1,13 +1,10 @@
-//? >=1.21.9 <=1.21.11 {
-/*package com.github.breadmoirai.oneclickcrafting.testmod.context.v26_1;
+package com.github.breadmoirai.oneclickcrafting.testmod.context;
 
 import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
-import com.github.breadmoirai.oneclickcrafting.testmod.context.StonecutterContext;
+import com.github.breadmoirai.oneclickcrafting.testmod.clicks.v21_9.Clicks;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.inventory.StonecutterScreen;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
@@ -53,7 +50,7 @@ public class StonecutterContextImpl extends StonecutterContext {
          int guiTop  = (screen.height - 166) / 2;
          double cx = guiLeft + 52 + (recipeIndex % 4) * 16 + 8;
          double cy = guiTop  + 14 + (recipeIndex / 4) * 18 + 9;
-         screen.mouseClicked(new MouseButtonEvent(cx, cy, new MouseButtonInfo(mouseButton, 0)), false);
+         Clicks.click(screen, cx, cy, mouseButton);
       });
    }
 
@@ -77,13 +74,12 @@ public class StonecutterContextImpl extends StonecutterContext {
                "putOneItemInInputSlot: item not found in player inventory: " + itemId);
          }
          // Pick up the full stack from inventory
-         mc.gameMode.handleInventoryMouseClick(menu.containerId, sourceSlot.index, 0, ContainerInput.PICKUP, mc.player);
+         mc.gameMode.handleContainerInput(menu.containerId, sourceSlot.index, 0, ContainerInput.PICKUP, mc.player);
          // Place one item in stonecutter input slot (slot 0) using right-click
-         mc.gameMode.handleInventoryMouseClick(menu.containerId, 0, 1, ContainerInput.PICKUP, mc.player);
+         mc.gameMode.handleContainerInput(menu.containerId, 0, 1, ContainerInput.PICKUP, mc.player);
          // Return cursor stack to inventory slot
-         mc.gameMode.handleInventoryMouseClick(menu.containerId, sourceSlot.index, 0, ContainerInput.PICKUP, mc.player);
+         mc.gameMode.handleContainerInput(menu.containerId, sourceSlot.index, 0, ContainerInput.PICKUP, mc.player);
       });
       wait(2);
    }
 }
-*///?}
