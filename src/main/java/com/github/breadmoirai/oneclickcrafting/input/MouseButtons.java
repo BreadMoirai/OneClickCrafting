@@ -19,7 +19,6 @@ public final class MouseButtons {
    private MouseButtons() {
    }
 
-   /** Maps a platform GUI mouse-button code to the mod's internal code (0 = left, 1 = right). */
    public static int toInternal(int guiButton) {
       return guiButton == RIGHT ? 1 : 0;
    }

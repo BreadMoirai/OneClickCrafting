@@ -3,11 +3,9 @@ extra["swaps"] = mapOf(
     // InputConstants.Type.KEYSYM/SCANCODE became a single KEYBOARD constant. Key/mouse codes and
     // InputConstants.UNKNOWN are unchanged, so only the enum constant needs a swap.
     // The client-gametest API jumped to 6.x for 26.3 and moved the chunk-load/level accessors off
-    // TestSingleplayerContext onto a new TestServerConnection (test code only):
-    //   TestSingleplayerContext.getClientLevel() -> getConnection()
+    // TestSingleplayerContext onto a new TestServerConnection (test code only).
     // Entries are ordered NEWEST FIRST so switching down unwinds a twice-renamed symbol
     // (getClientWorld -> getClientLevel -> getConnection) newest-rename-first.
-    // MC 26.4 removed StonecutterMenu.getNumberOfVisibleRecipes(); use the visible recipe set size instead.
     "26.4" to mapOf(
         "menu.getNumberOfVisibleRecipes()" to "menu.getVisibleRecipes().size()",
 

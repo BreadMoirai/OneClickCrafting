@@ -56,22 +56,12 @@ public abstract class InputHelper {
       keyUp(code);
    }
 
-   /**
-    * Presses the repeat key once.  When the repeat key is SPACE, also calls
-    * {@code placeLastRecipe()} after waiting one tick so the result-slot update
-    * that vanilla would fire via its SPACE handling is replicated.
-    */
    public void pressRepeatKey() {
       keyDown(REPEAT_KEY_CODE);
       keyUp(REPEAT_KEY_CODE);
       context.waitTick();
    }
 
-   /**
-    * Begins holding the repeat key.  When the repeat key is SPACE, also waits
-    * one tick and calls {@code placeLastRecipe()} to kick-start the first craft;
-    * subsequent crafts chain automatically via the server's grid auto-refill.
-    */
    public void holdRepeatKey() {
       keyDown(REPEAT_KEY_CODE);
    }

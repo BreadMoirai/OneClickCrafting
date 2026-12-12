@@ -11,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
 
-// How the stonecutter menu exposes its recipe list: a list of recipe holders.
 public final class StonecutterRecipes {
    private StonecutterRecipes() {
    }
@@ -20,7 +19,6 @@ public final class StonecutterRecipes {
       return menu.getRecipes().size();
    }
 
-   // index is valid; returns EMPTY when the recipe has no result to show
    public static OneClickStonecutterRecipe get(Minecraft minecraft, StonecutterMenu menu, int index) {
       RecipeHolder<StonecutterRecipe> holder = menu.getRecipes().get(index);
       StonecutterRecipe recipe = holder.value();

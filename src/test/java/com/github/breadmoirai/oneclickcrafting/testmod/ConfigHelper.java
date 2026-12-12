@@ -16,10 +16,6 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import java.lang.reflect.Field;
 import java.util.List;
 
-/**
- * Instance helper for opening and interacting with the mod's YACL config screen
- * via ModMenu. Instantiated once per test class and stored as {@code config}.
- */
 @SuppressWarnings("UnstableApiUsage")
 public class ConfigHelper {
 
@@ -37,10 +33,6 @@ public class ConfigHelper {
    public ConfigHelper(ClientGameTestContext context) {
       this.context = context;
    }
-
-   // -------------------------------------------------------------------------
-   // Navigation
-   // -------------------------------------------------------------------------
 
    public void openConfigViaModMenu() {
       context.setScreen(() -> new ModsScreen(null));
@@ -104,29 +96,17 @@ public class ConfigHelper {
       context.waitForScreen(YACLScreen.class);
    }
 
-   /**
-    * Saves any pending YACL changes and closes the screen.
-    *
-    * <p>In YACL 3.8.1+, "Save Changes" persists options but keeps the screen open;
-    * "Done" closes it. Both clicks are always issued.
-    */
+   /** In YACL 3.8.1+, "Save Changes" persists options but keeps the screen open; "Done" closes it. */
    public void saveAndCloseYacl() {
       context.tryClickScreenButton("yacl.gui.save");
       context.clickScreenButton("gui.done");
       context.waitFor(mc -> !YACLScreen.class.isInstance(Screens.current()));
    }
 
-   /**
-    * Closes ModsScreen by pressing Escape.
-    */
    public void closeModsScreen() {
       context.getInput().pressKey(InputConstants.KEY_ESCAPE);
       context.waitFor(mc -> Screens.current() == null || Screens.current() instanceof TitleScreen);
    }
-
-   // -------------------------------------------------------------------------
-   // YACL toggle helpers  (must be called while YACLScreen is open)
-   // -------------------------------------------------------------------------
 
    public boolean getYaclToggleState(String label) {
       return context.computeOnClient(mc -> {
@@ -164,10 +144,6 @@ public class ConfigHelper {
          clickYaclToggle(label);
       }
    }
-
-   // -------------------------------------------------------------------------
-   // Private widget-tree helpers
-   // -------------------------------------------------------------------------
 
    private static OptionListWidget findOptionListWidget(YACLScreen screen) {
       OptionListWidget result = findInChildren(screen.children(), OptionListWidget.class);

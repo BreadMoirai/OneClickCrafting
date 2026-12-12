@@ -13,7 +13,6 @@ public final class KeyMappings {
    private KeyMappings() {
    }
 
-   /** Registers an unbound key mapping, listed under the mod's own category in the controls screen. */
    public static KeyMapping register(String id) {
       // only used with a crafting screen open: no conflicts with in-game keys
       return KeyMappingHelper.registerKeyMapping(new KeyMapping(id, InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY), KeyMappingContext.IN_SCREEN);

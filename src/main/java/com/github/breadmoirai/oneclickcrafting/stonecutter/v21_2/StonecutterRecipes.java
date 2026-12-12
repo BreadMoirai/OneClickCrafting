@@ -13,7 +13,6 @@ import net.minecraft.world.item.crafting.SelectableRecipe;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 
-// How the stonecutter menu exposes its recipe list: a visible recipe set of single-input entries.
 public final class StonecutterRecipes {
    private StonecutterRecipes() {
    }
@@ -22,7 +21,6 @@ public final class StonecutterRecipes {
       return menu.getVisibleRecipes().size();
    }
 
-   // index is valid; returns EMPTY when the entry has no result to show
    public static OneClickStonecutterRecipe get(Minecraft minecraft, StonecutterMenu menu, int index) {
       SelectableRecipe.SingleInputEntry<StonecutterRecipe> entry = menu.getVisibleRecipes().entries().get(index);
       ContextMap context = SlotDisplayContext.fromLevel(minecraft.level);

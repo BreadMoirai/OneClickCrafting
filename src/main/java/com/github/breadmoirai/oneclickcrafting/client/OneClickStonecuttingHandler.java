@@ -21,7 +21,6 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
    private int lastSelected;
    private OneClickStonecutterRecipe lastRecipe;
    private int resultWaitTicks;
-   /** The current operation has not seen its first matching result from the server yet. */
    private boolean awaitingFirstResult;
 
    public OneClickStonecuttingHandler(OneClickCraftingMod mod) {
@@ -82,7 +81,6 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
       OneClickStonecuttingOperation.fillInput(mod, lastRecipe);
    }
 
-   /** Whether any of the recipe's input is on the client: in the input slot, the inventory, or on the cursor. */
    private boolean isMaterialLeft() {
       if (lastRecipe.ingredient().test(mod.inventory.getSlot(0))) return true;
       if (mod.inventory.findMatchingSlot(lastRecipe.ingredient()) != -1) return true;

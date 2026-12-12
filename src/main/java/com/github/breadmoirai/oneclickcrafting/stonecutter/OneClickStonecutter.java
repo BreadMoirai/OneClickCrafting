@@ -13,7 +13,6 @@ public class OneClickStonecutter {
       return new OneClickStonecutter();
    }
 
-   /** Presses the recipe's button in the open stonecutter screen, as if the player had clicked it. */
    public void selectRecipe(int recipeId) {
       Minecraft minecraft = Minecraft.getInstance();
       if (minecraft.player == null) return;
@@ -25,7 +24,6 @@ public class OneClickStonecutter {
       minecraft.gameMode.handleInventoryButtonClick(menu.containerId, recipeId);
    }
 
-   /** The recipe at that index of the open stonecutter's list, or {@link OneClickStonecutterRecipe#EMPTY}. */
    public OneClickStonecutterRecipe getRecipe(int recipeId) {
       Minecraft minecraft = Minecraft.getInstance();
       if (minecraft.level == null) return OneClickStonecutterRecipe.EMPTY;

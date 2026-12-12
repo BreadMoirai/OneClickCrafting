@@ -55,28 +55,8 @@ public abstract class StonecutterContext extends CraftContext {
       waitTick();
    }
 
-   // -------------------------------------------------------------------------
-   // Stonecutter-specific public helpers
-   // -------------------------------------------------------------------------
-
-   /**
-    * Triggers the mod's stonecutter handler for recipe {@code recipeIndex} and sends
-    * the corresponding button-click packet so the server fills the output slot.
-    *
-    * @param mouseButton 0 = left-click, 1 = right-click
-    * @param recipeIndex index into the available recipe list
-    */
    public abstract void clickRecipeButton(int mouseButton, int recipeIndex);
 
-   // -------------------------------------------------------------------------
-   // Protected helpers for subclasses
-   // -------------------------------------------------------------------------
-
-   /**
-    * Moves exactly one item of {@code itemId} from the player's inventory into the
-    * stonecutter input slot, leaving any remaining items in the inventory for refill.
-    *
-    * @param itemId namespaced item ID, e.g. {@code "minecraft:cobblestone"}
-    */
+   /** Only one item: the rest stays in the inventory for the mod's refill. */
    protected abstract void putOneItemInInputSlot(String itemId);
 }

@@ -73,11 +73,8 @@ public class StonecutterContextImpl extends StonecutterContext {
             throw new AssertionError(
                "putOneItemInInputSlot: item not found in player inventory: " + itemId);
          }
-         // Pick up the full stack from inventory
          mc.gameMode.handleContainerInput(menu.containerId, sourceSlot.index, 0, ContainerInput.PICKUP, mc.player);
-         // Place one item in stonecutter input slot (slot 0) using right-click
          mc.gameMode.handleContainerInput(menu.containerId, 0, 1, ContainerInput.PICKUP, mc.player);
-         // Return cursor stack to inventory slot
          mc.gameMode.handleContainerInput(menu.containerId, sourceSlot.index, 0, ContainerInput.PICKUP, mc.player);
       });
       wait(2);

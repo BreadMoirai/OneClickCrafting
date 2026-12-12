@@ -46,7 +46,6 @@ public final class OutgoingPackets {
       RECIPE_PLACEMENTS.incrementAndGet();
    }
 
-   /** Recipe placements sent since the last call. */
    public static int takeRecipePlacements() {
       return RECIPE_PLACEMENTS.getAndSet(0);
    }

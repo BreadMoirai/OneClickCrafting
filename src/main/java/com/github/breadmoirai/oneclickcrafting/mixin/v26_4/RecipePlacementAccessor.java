@@ -13,7 +13,6 @@ public interface RecipePlacementAccessor {
    @Accessor
    RecipeDisplayId getLastPlacedRecipe();
 
-   // MC 26.4: tryPlaceRecipe no longer returns a boolean.
    @Invoker
    void callTryPlaceRecipe(RecipeCollection collection, RecipeDisplayId recipeDisplayId, boolean shift);
 }

@@ -76,10 +76,6 @@ public class OneClickCraftingHandler extends OneClickHandler implements OneClick
       awaitingDecision = true;
    }
 
-   /**
-    * Decides, from an up-to-date client inventory, whether the server will send a result slot update for
-    * the current operation or the result has to be taken right away.
-    */
    private void decide() {
       awaitingDecision = false;
       if (op.shouldWaitForResultSlotUpdate()) {

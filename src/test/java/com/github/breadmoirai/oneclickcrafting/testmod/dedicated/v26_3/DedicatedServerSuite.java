@@ -13,7 +13,6 @@ public final class DedicatedServerSuite {
    private DedicatedServerSuite() {
    }
 
-   /** Repeat last against a dedicated server, with 100 ms added to every packet the client sends. */
    public static void run(ClientGameTestContext context) {
       if (!DedicatedServerWorld.isEulaAccepted()) {
          LoggerFactory.getLogger("one-click-crafting-testmod")

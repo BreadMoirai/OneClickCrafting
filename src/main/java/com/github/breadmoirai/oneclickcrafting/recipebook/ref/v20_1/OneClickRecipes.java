@@ -6,7 +6,7 @@ import com.github.breadmoirai.oneclickcrafting.recipebook.OneClickRecipe;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.crafting.Recipe;
 
-// Resolves a recipe the way 1.20.1 holds it: a recipe object. It has no display id, so the id is always 0.
+// No display id before 1.21.2, so the id is always 0.
 public final class OneClickRecipes {
    private OneClickRecipes() {
    }

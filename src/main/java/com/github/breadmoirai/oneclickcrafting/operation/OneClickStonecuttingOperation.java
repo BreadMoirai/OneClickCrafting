@@ -109,7 +109,6 @@ public class OneClickStonecuttingOperation extends OneClickOperation {
       fillInput(getMod(), recipe);
    }
 
-   /** Moves one item of the recipe's input from the inventory into the stonecutter's input slot. */
    public static void fillInput(OneClickCraftingMod mod, OneClickStonecutterRecipe recipe) {
       int slot = mod.inventory.findMatchingSlot(recipe.ingredient());
       if (slot == -1) {

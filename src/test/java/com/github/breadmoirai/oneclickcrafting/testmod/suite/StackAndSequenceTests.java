@@ -8,14 +8,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import com.mojang.blaze3d.platform.InputConstants;
 
 
-/**
- * Stack-accumulation and click-sequence tests for both the recipe-book and stonecutter.
- *
- * <p>Tests that share identical logic across both surfaces use a {@link CraftContext}
- * loop. Tests whose mid-test mechanics differ per surface are kept separate.
- *
- * <p>Replaces: StackAndSequenceTests (recipe-book) + StonecutterStackAndSequenceTests.
- */
 @SuppressWarnings("UnstableApiUsage")
 public class StackAndSequenceTests extends OneClickTests {
 
@@ -23,14 +15,6 @@ public class StackAndSequenceTests extends OneClickTests {
       super(context, world);
    }
 
-   // =========================================================================
-   // Stack accumulation — shared
-   // =========================================================================
-
-   /**
-    * Three sequential right-clicks accumulate 3 batches in the inventory.
-    * Runs for both contexts.
-    */
    public void rightClickPartialStack() {
       for (CraftContext ctx : contexts) {
          ctx.prepare(3);
@@ -50,10 +34,6 @@ public class StackAndSequenceTests extends OneClickTests {
       }
    }
 
-   /**
-    * Sixteen sequential right-clicks accumulate 16 batches in the inventory.
-    * Runs for both contexts.
-    */
    public void rightClickManyTimes() {
       final int CRAFTS = 16;
       for (CraftContext ctx : contexts) {
@@ -138,14 +118,6 @@ public class StackAndSequenceTests extends OneClickTests {
       }
    }
 
-   // =========================================================================
-   // Click sequences — shared
-   // =========================================================================
-
-   /**
-    * Left-click followed by right-click (left → right) with both buttons enabled.
-    * Runs for both contexts.
-    */
    public void leftThenRightSequence() {
       for (CraftContext ctx : craftingContexts) {
          ctx.prepare(2);
@@ -158,10 +130,6 @@ public class StackAndSequenceTests extends OneClickTests {
       }
    }
 
-   /**
-    * Three left-clicks followed by one right-click with both buttons enabled.
-    * Runs for both contexts.
-    */
    public void leftLeftLeftRightSequence() {
       for (CraftContext ctx : craftingContexts) {
          ctx.prepare(4);

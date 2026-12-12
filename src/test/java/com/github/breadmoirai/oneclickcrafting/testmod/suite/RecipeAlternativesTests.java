@@ -26,11 +26,6 @@ public class RecipeAlternativesTests extends OneClickTests {
       super(context, world);
    }
 
-   // =========================================================================
-   // Helpers
-   // =========================================================================
-
-   /** Clear inventory, give one oak log and one birch log, open inventory recipe book. */
    private void prepare() {
       clearInventory();
       giveItem(OAK_LOG, 1);
@@ -40,31 +35,16 @@ public class RecipeAlternativesTests extends OneClickTests {
       recipeBook.open();
    }
 
-   // =========================================================================
-   // Cycling-button tests
-   // =========================================================================
-
-   /**
-    * Left-click disabled: clicking the cycling button places the currently
-    * displayed recipe in the crafting grid without crafting anything.
-    * Closing the screen returns all items to the inventory.
-    */
    public void multiOptionLeftClickDisabledPlacesRecipe() {
       prepare();
       recipeBook.clickMultiOptionButton(LEFT, OAK_PLANKS, BIRCH_PLANKS);
       wait(2);
-      // Recipe placed in crafting grid — no planks produced
       assertInventoryCount(OAK_PLANKS, 0);
       assertInventoryCount(BIRCH_PLANKS, 0);
       closeScreen();
-      // Grid contents returned to inventory on close
       assertInventoryExact(OAK_LOG, 1, BIRCH_LOG, 1);
    }
 
-   /**
-    * Left-click enabled: clicking the cycling button immediately crafts
-    * whichever item (oak or birch planks) is currently displayed.
-    */
    public void multiOptionLeftClickEnabledCrafts() {
       config.openConfigViaModMenu();
       config.setYaclToggle(LABEL_LEFT_CLICK, true);
@@ -83,14 +63,6 @@ public class RecipeAlternativesTests extends OneClickTests {
       config.closeModsScreen();
    }
 
-   // =========================================================================
-   // Overlay (submenu) tests
-   // =========================================================================
-
-   /**
-    * Right-clicking the cycling button opens the overlay submenu. Right-clicking
-    * the oak-planks button in the overlay crafts oak planks.
-    */
    public void multiOptionOverlayRightClickOakPlanks() {
       prepare();
       recipeBook.clickMultiOptionButton(RIGHT, OAK_PLANKS, BIRCH_PLANKS); // open overlay
@@ -101,10 +73,6 @@ public class RecipeAlternativesTests extends OneClickTests {
       closeScreen();
    }
 
-   /**
-    * Right-clicking the cycling button opens the overlay submenu. Right-clicking
-    * the birch-planks button in the overlay crafts birch planks.
-    */
    public void multiOptionOverlayRightClickBirchPlanks() {
       prepare();
       recipeBook.clickMultiOptionButton(RIGHT, OAK_PLANKS, BIRCH_PLANKS); // open overlay
@@ -115,10 +83,6 @@ public class RecipeAlternativesTests extends OneClickTests {
       closeScreen();
    }
 
-   /**
-    * With left-click enabled, left-clicking an overlay button crafts the item
-    * (same behaviour as a normal recipe button).
-    */
    public void multiOptionOverlayLeftClickEnabledCrafts() {
       config.openConfigViaModMenu();
       config.setYaclToggle(LABEL_LEFT_CLICK, true);
@@ -139,9 +103,6 @@ public class RecipeAlternativesTests extends OneClickTests {
       config.closeModsScreen();
    }
 
-   /**
-    * With right-click disabled, right-clicking an overlay button does not craft.
-    */
    public void multiOptionOverlayRightClickDisabledNoAction() {
       config.openConfigViaModMenu();
       config.setYaclToggle(LABEL_RIGHT_CLICK, false);

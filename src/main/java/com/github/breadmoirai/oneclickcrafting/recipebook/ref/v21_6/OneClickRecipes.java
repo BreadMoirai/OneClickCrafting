@@ -13,7 +13,6 @@ import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 
 import java.util.Map;
 
-/** Resolves a recipe the way the recipe book holds it: as a display id looked up in the client's known recipes. */
 public final class OneClickRecipes {
    private OneClickRecipes() {
    }

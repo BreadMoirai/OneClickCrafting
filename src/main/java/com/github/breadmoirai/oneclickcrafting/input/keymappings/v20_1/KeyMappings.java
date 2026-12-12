@@ -9,7 +9,6 @@ public final class KeyMappings {
    private KeyMappings() {
    }
 
-   // Registers an unbound key mapping, listed under the mod's own category in the controls screen.
    public static KeyMapping register(String id) {
       return KeyMappingHelper.registerKeyMapping(new KeyMapping(id, InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), "key.category.oneclickcrafting.keybindings"));
    }

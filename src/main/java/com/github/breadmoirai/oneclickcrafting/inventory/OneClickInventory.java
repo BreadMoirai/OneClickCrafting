@@ -92,19 +92,16 @@ public class OneClickInventory {
       clickSlot(slotNum, 1, OneClickInventoryAction.THROW);
    }
 
-   /** Takes the whole crafting result into the inventory, then has the server resync the container. */
    public void shiftClickResult(int slotNum)
    {
       clickSlot(slotNum, 0, OneClickInventoryAction.QUICK_MOVE, true);
    }
 
-   /** Drops one crafting result, then has the server resync the container. */
    public void dropResultItem(int slotNum)
    {
       clickSlot(slotNum, 0, OneClickInventoryAction.THROW, true);
    }
 
-   /** Drops every crafting result, then has the server resync the container. */
    public void dropResultStack(int slotNum)
    {
       clickSlot(slotNum, 1, OneClickInventoryAction.THROW, true);

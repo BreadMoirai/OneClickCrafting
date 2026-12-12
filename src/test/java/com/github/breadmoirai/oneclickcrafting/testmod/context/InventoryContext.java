@@ -6,10 +6,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 
 import java.util.Map;
 
-/**
- * {@link CraftContext} implementation that uses the recipe-book in the player's
- * inventory screen to perform crafting.
- */
 @SuppressWarnings("UnstableApiUsage")
 public class InventoryContext extends CraftContext {
 

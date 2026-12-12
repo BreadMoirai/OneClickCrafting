@@ -8,7 +8,6 @@ public final class Screens {
    private Screens() {
    }
 
-   /** The screen the player has open, or null. */
    public static Screen current() {
       return Minecraft.getInstance().gui.screen();
    }

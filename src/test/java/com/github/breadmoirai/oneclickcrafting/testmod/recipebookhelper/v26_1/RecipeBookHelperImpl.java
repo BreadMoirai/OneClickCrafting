@@ -80,7 +80,6 @@ public class RecipeBookHelperImpl extends RecipeBookHelper {
             }
          }
 
-         // Diagnostic: report what IS visible in the result buttons
          StringBuilder dbg = new StringBuilder("Recipe button not found for item: " + targetItemId);
          dbg.append("; buttons.size=").append(buttons.size());
          dbg.append("; recipeBook.isVisible=").append(component.isVisible());
@@ -191,14 +190,6 @@ public class RecipeBookHelperImpl extends RecipeBookHelper {
       input.pressMouse(mouseButton);
    }
 
-   // -------------------------------------------------------------------------
-   // Reflection helpers
-   // -------------------------------------------------------------------------
-
-   /**
-    * Accesses the current {@link RecipeBookPage} from the {@link RecipeBookComponent}.
-    * The field name may vary by Mojang mapping version; tries common names in order.
-    */
    private static RecipeBookPage getRecipeBookPage(RecipeBookComponent<?> component) {
       try {
          Field field = RecipeBookComponent.class.getDeclaredField("recipeBookPage");

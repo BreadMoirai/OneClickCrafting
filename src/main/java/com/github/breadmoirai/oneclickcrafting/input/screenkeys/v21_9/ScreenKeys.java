@@ -10,7 +10,6 @@ public final class ScreenKeys {
    private ScreenKeys() {
    }
 
-   /** Calls {@code onKey} with the key code before the screen handles a key press. */
    public static void onKeyPress(Screen screen, IntConsumer onKey) {
       ScreenKeyboardEvents.beforeKeyPress(screen).register((screen2, key) -> onKey.accept(key.key()));
    }

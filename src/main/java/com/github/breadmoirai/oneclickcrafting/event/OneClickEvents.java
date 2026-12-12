@@ -43,9 +43,6 @@ public interface OneClickEvents {
       void onSlotUpdate(int slot, OneClickItemStack stack);
    }
 
-   /**
-    * The server replaced the contents of the open container in one full sync.
-    */
    interface ContainerResync {
       void onContainerResync();
    }

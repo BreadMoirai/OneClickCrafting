@@ -34,7 +34,6 @@ public abstract class RecipeBookPageMixin {
       for (RecipeButton button : this.buttons) {
          if (!button.isMouseOver(mouseX, mouseY)) continue;
          int action = OneClickHooks.recipeButtonAction(btn, button.isOnlyOption());
-         // a right click on the only option has the book place it once this returns
          if (action == 1) {
             this.lastClickedRecipe = button.getCurrentRecipe();
             this.lastClickedRecipeCollection = button.getCollection();

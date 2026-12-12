@@ -19,7 +19,6 @@ public abstract class OverlayRecipeComponentMixin {
       )
    )
    private boolean overrideLeftClickCondition(MouseButtonEvent click) {
-      // Let right clicks through to the overlay entries when right click crafting is enabled.
       return OneClickHooks.isCraftingRightClick(click.button()) || click.isLeftMouse();
    }
 }

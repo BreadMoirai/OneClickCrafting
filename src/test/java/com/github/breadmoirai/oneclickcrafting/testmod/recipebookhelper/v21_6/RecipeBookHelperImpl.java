@@ -79,7 +79,6 @@ public class RecipeBookHelperImpl extends RecipeBookHelper {
                return new double[]{guiCx * scale, guiCy * scale};
             }
          }
-         // Diagnostic: report what IS visible in the result buttons
          StringBuilder dbg = new StringBuilder(
             "Recipe button not found for item: " + targetItemId);
          dbg.append("; buttons.size=").append(buttons.size());
@@ -123,7 +122,6 @@ public class RecipeBookHelperImpl extends RecipeBookHelper {
 
          for (RecipeButton button : buttons) {
             if (button.isOnlyOption()) continue;
-            // Use reflection to check all entries in this cycling button
             List<Object> entries = getSelectedEntries(button);
             for (Object entry : entries) {
                for (ItemStack stack : getEntryDisplayItems(entry)) {
@@ -191,10 +189,6 @@ public class RecipeBookHelperImpl extends RecipeBookHelper {
    public void placeLastRecipe() {
       context.runOnClient(mc -> OneClickRecipeBook.getInstance().selectLast(false));
    }
-
-   // -------------------------------------------------------------------------
-   // Reflection helpers (private field access)
-   // -------------------------------------------------------------------------
 
    private static RecipeBookPage getRecipesArea(RecipeBookComponent<?> component) {
       try {

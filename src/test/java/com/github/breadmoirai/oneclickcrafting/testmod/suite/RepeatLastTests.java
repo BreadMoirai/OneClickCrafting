@@ -19,9 +19,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-/**
- * Repeat-last-key tests for the recipe-book (inventory), crafting table, and stonecutter.
- */
 @SuppressWarnings("UnstableApiUsage")
 public class RepeatLastTests extends OneClickTests {
 
@@ -46,10 +43,6 @@ public class RepeatLastTests extends OneClickTests {
       context.runOnClient(mc ->
          OneClickCraftingMod.getInstance().config.setRepeatDelay(delay));
    }
-
-   // -------------------------------------------------------------------------
-   // Tests
-   // -------------------------------------------------------------------------
 
    public void repeatLastReCrafts() {
       input.bindRepeatKey();

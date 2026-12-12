@@ -43,15 +43,11 @@ public class OneClickCraftingOperation extends OneClickOperation {
       return getMod().recipeBook.waitsForResult() && !(canCraftMore() || anySlotMax());
    }
 
-   /** @return true if clicking on a recipe would add more items into the input slots */
    public boolean canCraftMore() {
       return getMod().recipeBook.canCraftMore(recipe);
    }
 
-   /**
-    * The slot is already at max stack size, so nothing more can be added regardless of inventory contents.
-    * @return true if any input slot is at max stack size
-    */
+   /** A slot already at max stack size takes nothing more, whatever the inventory holds. */
    public boolean anySlotMax() {
       Screen screen = Screens.current();
       int maxGridSlot = screen instanceof InventoryScreen ? 4 : screen instanceof CraftingScreen ? 9 : 0;

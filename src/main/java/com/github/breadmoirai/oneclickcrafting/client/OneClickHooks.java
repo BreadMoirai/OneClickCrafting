@@ -14,17 +14,14 @@ public final class OneClickHooks {
    private OneClickHooks() {
    }
 
-   /** A right click, with right click crafting turned on. */
    public static boolean isCraftingRightClick(int guiButton) {
       return guiButton == MouseButtons.RIGHT && OneClickCraftingConfig.getInstance().isEnableRightClick();
    }
 
-   /** A right click on a stonecutter recipe, with right click crafting and the stonecutter turned on. */
    public static boolean isStonecutterRightClick(int guiButton) {
       return isCraftingRightClick(guiButton) && OneClickCraftingConfig.getInstance().isEnableStonecutter();
    }
 
-   /** The button vanilla's recipe overlay should see: a crafting right click counts as a left click. */
    public static int asVanillaButton(int guiButton) {
       return isCraftingRightClick(guiButton) ? MouseButtons.LEFT : guiButton;
    }
@@ -40,8 +37,6 @@ public final class OneClickHooks {
    }
 
    /**
-    * The recipe was clicked, or placed because of the click.
-    *
     * @param nativeRef the recipe as this version's recipe book holds it
     * @param button    0 for a left click, 1 for a right click
     */
@@ -49,13 +44,11 @@ public final class OneClickHooks {
       OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(OneClickRecipes.of(nativeRef), button);
    }
 
-   /** A stonecutter recipe button was clicked; {@code selectedRecipe} is the menu's selected index, -1 for none. */
    public static void stonecutterClicked(int selectedRecipe, int guiButton) {
       if (selectedRecipe == -1) return;
       OneClickEvents.STONECUTTER_CLICK.invoker().onStonecutterClick(selectedRecipe, MouseButtons.toInternal(guiButton));
    }
 
-   /** Whether the key is the mod's repeat key, which the recipe book must not also act on. */
    public static boolean isRepeatKey(int key) {
       OneClickCraftingMod mod = OneClickCraftingMod.getInstance();
       return mod != null && mod.input.repeatLast.matches(key);
