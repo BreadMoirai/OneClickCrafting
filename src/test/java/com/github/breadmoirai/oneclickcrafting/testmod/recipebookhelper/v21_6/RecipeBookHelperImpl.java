@@ -1,10 +1,10 @@
-//? <=1.21.8 {
-/*package com.github.breadmoirai.oneclickcrafting.testmod.recipebookhelper.v26_4;
+//? <=1.21.11 {
+/*package com.github.breadmoirai.oneclickcrafting.testmod.recipebookhelper.v26_1;
 
 import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
 import com.github.breadmoirai.oneclickcrafting.event.OneClickEvents;
-import com.github.breadmoirai.oneclickcrafting.mixin.AbstractRecipeBookScreenAccessor;
 import com.github.breadmoirai.oneclickcrafting.mixin.ClientRecipeBookAccessor;
+import com.github.breadmoirai.oneclickcrafting.mixin.AbstractRecipeBookScreenAccessor;
 import com.github.breadmoirai.oneclickcrafting.recipebook.OneClickRecipeBook;
 import com.github.breadmoirai.oneclickcrafting.testmod.recipebookhelper.RecipeBookHelper;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+@SuppressWarnings("UnstableApiUsage")
 public class RecipeBookHelperImpl extends RecipeBookHelper {
 
    public RecipeBookHelperImpl(ClientGameTestContext context) {

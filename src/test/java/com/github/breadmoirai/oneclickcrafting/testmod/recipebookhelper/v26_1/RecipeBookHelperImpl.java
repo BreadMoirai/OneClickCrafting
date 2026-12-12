@@ -1,5 +1,5 @@
-//? >=26.1 <26.4 {
-/*package com.github.breadmoirai.oneclickcrafting.testmod.recipebookhelper.v26_4;
+//? >=26.1 {
+package com.github.breadmoirai.oneclickcrafting.testmod.recipebookhelper.v26_1;
 
 import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
 import com.github.breadmoirai.oneclickcrafting.mixin.AbstractRecipeBookScreenAccessor;
@@ -8,7 +8,7 @@ import com.github.breadmoirai.oneclickcrafting.recipebook.OneClickRecipeBook;
 import com.github.breadmoirai.oneclickcrafting.testmod.mixin.v26_1.OverlayRecipeButtonRecipeAccessor;
 import com.github.breadmoirai.oneclickcrafting.testmod.mixin.v26_1.OverlayRecipeComponentButtonsAccessor;
 import com.github.breadmoirai.oneclickcrafting.testmod.mixin.v26_1.RecipeBookPageButtonsAccessor;
-import com.github.breadmoirai.oneclickcrafting.testmod.mixin.v26_1.RecipeBookPageOverlayAccessor;
+import com.github.breadmoirai.oneclickcrafting.testmod.recipebookhelper.overlay.v26_4.RecipeOverlays;
 import com.github.breadmoirai.oneclickcrafting.testmod.recipebookhelper.RecipeBookHelper;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -161,7 +161,7 @@ public class RecipeBookHelperImpl extends RecipeBookHelper {
          }
          RecipeBookComponent<?> component = ((AbstractRecipeBookScreenAccessor) screen).getRecipeBookComponent();
          RecipeBookPage page = getRecipeBookPage(component);
-         OverlayRecipeComponent overlay = ((RecipeBookPageOverlayAccessor) page).getOverlay();
+         OverlayRecipeComponent overlay = RecipeOverlays.of(component, page);
          if (!overlay.isVisible()) {
             throw new AssertionError("clickOverlayButton: overlay is not visible");
          }
@@ -195,10 +195,10 @@ public class RecipeBookHelperImpl extends RecipeBookHelper {
    // Reflection helpers
    // -------------------------------------------------------------------------
 
-   /^*
+   /**
     * Accesses the current {@link RecipeBookPage} from the {@link RecipeBookComponent}.
     * The field name may vary by Mojang mapping version; tries common names in order.
-    ^/
+    */
    private static RecipeBookPage getRecipeBookPage(RecipeBookComponent<?> component) {
       try {
          Field field = RecipeBookComponent.class.getDeclaredField("recipeBookPage");
@@ -214,4 +214,4 @@ public class RecipeBookHelperImpl extends RecipeBookHelper {
    }
 
 }
-*///?}
+//?}
