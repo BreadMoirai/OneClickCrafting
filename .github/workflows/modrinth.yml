@@ -8,9 +8,6 @@ on:
   # Manual publish. Always builds main, whichever branch the run is started from.
   workflow_dispatch:
 
-env:
-  MOD_VERSION: 2.4.0
-
 permissions:
   contents: write
 
@@ -26,6 +23,9 @@ jobs:
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && 'main' || github.event.pull_request.merge_commit_sha }}
           submodules: true
+
+      - name: Read mod version from gradle.properties
+        run: echo "MOD_VERSION=$(grep -m1 '^mod.version=' gradle.properties | cut -d= -f2 | tr -d '\r')" >> "$GITHUB_ENV"
 
       - name: Setup Java
         uses: actions/setup-java@v5
