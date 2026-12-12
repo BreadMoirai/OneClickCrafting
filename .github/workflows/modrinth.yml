@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 env:
-  MOD_VERSION: 2.3.3
+  MOD_VERSION: 2.4.0
 
 permissions:
   contents: write
