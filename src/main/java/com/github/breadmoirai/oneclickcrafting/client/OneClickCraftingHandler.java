@@ -66,6 +66,11 @@ public class OneClickCraftingHandler extends OneClickHandler implements OneClick
    }
 
    @Override
+   public boolean isBusy() {
+      return super.isBusy() || awaitingDecision || pendingResyncs > 0;
+   }
+
+   @Override
    public void onRecipeClick(int recipe, int button) {
       debug("onRecipeClick: recipe=" + recipe + " button=" + button);
       setOp(OneClickCraftingOperation.create(mod, recipe, button));
@@ -114,12 +119,21 @@ public class OneClickCraftingHandler extends OneClickHandler implements OneClick
    }
 
    @Override
-   protected void fireRepeatCraft() {
-      if (hasOp()) return;
+   protected boolean canResumeRepeat() {
+      return mod.recipeBook.canCraftLast();
+   }
+
+   @Override
+   protected RepeatAttempt tryRepeat() {
+      if (!mod.recipeBook.canCraftLast()) {
+         debug("tryRepeat(crafting): last recipe is not craftable");
+         return RepeatAttempt.EXHAUSTED;
+      }
       int recipe = mod.recipeBook.selectLast(mod.input.isShiftDown());
       debug("fireRepeatCraft: recipe=" + recipe);
-      if (recipe == -1) return;
+      if (recipe == -1) return RepeatAttempt.EXHAUSTED;
       OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(recipe, mod.config.isEnableLeftClick() ? 0 : 1);
+      return RepeatAttempt.FIRED;
    }
 
    @Override

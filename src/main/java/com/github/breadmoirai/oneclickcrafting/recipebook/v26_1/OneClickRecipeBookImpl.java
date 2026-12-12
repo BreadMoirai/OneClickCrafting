@@ -38,6 +38,17 @@ public class OneClickRecipeBookImpl implements OneClickRecipeBook {
    }
 
    @Override
+   public boolean canCraftLast() {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player == null) return false;
+      if (!(minecraft.gui.screen() instanceof AbstractRecipeBookScreen<? extends RecipeBookMenu> screen)) return false;
+      RecipeBookComponent<?> component = ((AbstractRecipeBookScreenAccessor) screen).getRecipeBookComponent();
+      RecipeBookComponentAccessor accessor = (RecipeBookComponentAccessor) component;
+      if (accessor.getLastRecipeCollection() == null || accessor.getLastRecipe() == null) return false;
+      return accessor.getLastRecipeCollection().isCraftable(accessor.getLastRecipe());
+   }
+
+   @Override
    public OneClickItemStack recipeResult(int recipeId) {
       Minecraft minecraft = Minecraft.getInstance();
       if (minecraft.level == null) return null;

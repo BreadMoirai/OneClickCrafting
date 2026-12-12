@@ -37,12 +37,16 @@ public class OneClickStonecutterImpl implements OneClickStonecutter {
    public OneClickStonecutterRecipe getRecipe(int recipeId) {
       Minecraft minecraft = Minecraft.getInstance();
       LocalPlayer player = minecraft.player;
-      if (player == null) return null;
-      if (minecraft.level == null) return null;
-      if (!(minecraft.gui.screen() instanceof StonecutterScreen stonecutterScreen)) return null;
+      if (player == null) return OneClickStonecutterRecipe.EMPTY;
+      if (minecraft.level == null) return OneClickStonecutterRecipe.EMPTY;
+      if (!(minecraft.gui.screen() instanceof StonecutterScreen stonecutterScreen)) return OneClickStonecutterRecipe.EMPTY;
       StonecutterMenu menu = stonecutterScreen.getMenu();
       if (menu.getVisibleRecipes().size() == 0) {
          debug("onStonecutterClick: getAvailableRecipes() is empty, ignoring");
+         return OneClickStonecutterRecipe.EMPTY;
+      }
+      if (recipeId < 0 || recipeId >= menu.getVisibleRecipes().size()) {
+         debug("onStonecutterClick: recipe index out of bounds, ignoring");
          return OneClickStonecutterRecipe.EMPTY;
       }
       SelectableRecipe.SingleInputEntry<StonecutterRecipe> entry = menu.getVisibleRecipes()
