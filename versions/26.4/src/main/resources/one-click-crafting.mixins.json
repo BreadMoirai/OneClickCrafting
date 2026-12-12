@@ -10,8 +10,6 @@
     "AbstractRecipeBookScreenAccessor",
     "ClientRecipeBookAccessor",
     "KeyMappingAccessor",
-    "v26_1.AbstractCraftingMenuMixin",
-    "v26_1.StonecutterMenuMixin",
     "v26_4.AbstractRecipeBookScreenMixin",
     "v26_4.IconRadioButtonMixin",
     "v26_4.OverlayRecipeButtonMixin",

@@ -15,9 +15,7 @@
     "v21_9.RecipeBookComponentAccessor",
     "v21_9.RecipeBookComponentMixin",
     "v21_9.RecipeBookPageMixin",
-    "v21_9.StonecutterScreenMixin",
-    "v26_1.AbstractCraftingMenuMixin",
-    "v26_1.StonecutterMenuMixin"
+    "v21_9.StonecutterScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

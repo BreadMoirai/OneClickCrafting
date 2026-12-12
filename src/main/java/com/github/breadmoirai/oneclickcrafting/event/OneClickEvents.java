@@ -11,10 +11,10 @@ public interface OneClickEvents {
             listener.onRecipeClick(recipeId, button);
          }
       });
-   Event<ResultSlotUpdate> RESULT_SLOT_UPDATE = EventFactory.createArrayBacked(ResultSlotUpdate.class,
-      (listeners) -> (stack) -> {
-         for (ResultSlotUpdate listener : listeners) {
-            listener.onResultSlotUpdate(stack);
+   Event<SlotUpdate> SLOT_UPDATE = EventFactory.createArrayBacked(SlotUpdate.class,
+      (listeners) -> (slot, stack) -> {
+         for (SlotUpdate listener : listeners) {
+            listener.onSlotUpdate(slot, stack);
          }
       });
    Event<ContainerResync> CONTAINER_RESYNC = EventFactory.createArrayBacked(ContainerResync.class,
@@ -34,8 +34,12 @@ public interface OneClickEvents {
       void onRecipeClick(int recipeId, int button);
    }
 
-   interface ResultSlotUpdate {
-      void onResultSlotUpdate(OneClickItemStack stack);
+   /**
+    * The server set a slot of the open container. Fired after the client applied it, so the menu already reflects
+    * the new stack. {@code slot} is the menu slot index; the receiver decides which slots it cares about.
+    */
+   interface SlotUpdate {
+      void onSlotUpdate(int slot, OneClickItemStack stack);
    }
 
    /**

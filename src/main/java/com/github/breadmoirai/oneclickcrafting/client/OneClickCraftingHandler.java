@@ -12,8 +12,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.inventory.CraftingMenu;
 
-public class OneClickCraftingHandler extends OneClickHandler implements OneClickEvents.RecipeClick, OneClickEvents.ResultSlotUpdate, OneClickEvents.ContainerResync {
+public class OneClickCraftingHandler extends OneClickHandler implements OneClickEvents.RecipeClick, OneClickEvents.SlotUpdate, OneClickEvents.ContainerResync {
 
    /** Give up on a resync the server never sent (e.g. it rejected the click) after this many ticks. */
    private static final int RESYNC_TIMEOUT_TICKS = 40;
@@ -40,7 +41,7 @@ public class OneClickCraftingHandler extends OneClickHandler implements OneClick
    @Override
    public void onInitialize() {
       OneClickEvents.RECIPE_CLICK.register(this);
-      OneClickEvents.RESULT_SLOT_UPDATE.register(this);
+      OneClickEvents.SLOT_UPDATE.register(this);
       OneClickEvents.CONTAINER_RESYNC.register(this);
       ScreenEvents.BEFORE_INIT.register((_, screen, _, _) -> {
          if (screen instanceof InventoryScreen || screen instanceof CraftingScreen) {
@@ -137,13 +138,17 @@ public class OneClickCraftingHandler extends OneClickHandler implements OneClick
    }
 
    @Override
-   public void onResultSlotUpdate(OneClickItemStack stack) {
+   public void onSlotUpdate(int slot, OneClickItemStack stack) {
+      if (slot != CraftingMenu.RESULT_SLOT || stack.isEmpty()) return;
+      Screen screen = Minecraft.getInstance().gui.screen();
+      if (!(screen instanceof InventoryScreen || screen instanceof CraftingScreen)) return;
+      onResultSlotUpdate(stack);
+   }
+
+   private void onResultSlotUpdate(OneClickItemStack stack) {
       if (!hasOp()) {
          debug("onResultSlotUpdate(crafting): no active operation, ignoring " + stack.count() + " " + stack.stack()
-            .getItemName().getString(), () -> {
-            Screen screen = Minecraft.getInstance().gui.screen();
-            return screen instanceof InventoryScreen || screen instanceof CraftingScreen;
-         });
+            .getItemName().getString());
          return;
       }
       if (pendingResyncs > 0) {

@@ -8,7 +8,6 @@
     "AbstractContainerMenuAccessor",
     "AbstractContainerMenuMixin",
     "KeyMappingAccessor",
-    "v20_1.ClientPlayNetworkHandlerMixin",
     "v20_1.OverlayRecipeComponentMixin",
     "v20_1.RecipeBookComponentAccessor",
     "v20_1.RecipeBookPageMixin",

@@ -9,11 +9,12 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.StonecutterScreen;
+import net.minecraft.world.inventory.StonecutterMenu;
 import net.minecraft.world.item.ItemStack;
 
 import static com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod.debug;
 
-public class OneClickStonecuttingHandler extends OneClickHandler implements OneClickEvents.StonecutterClick, OneClickEvents.ResultSlotUpdate, OneClickEvents.ContainerResync {
+public class OneClickStonecuttingHandler extends OneClickHandler implements OneClickEvents.StonecutterClick, OneClickEvents.SlotUpdate, OneClickEvents.ContainerResync {
 
    /** Give up on a result the server never sent (e.g. it rejected the click) after this many ticks. */
    private static final int RESULT_TIMEOUT_TICKS = 40;
@@ -31,7 +32,7 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
    @Override
    public void onInitialize() {
       OneClickEvents.STONECUTTER_CLICK.register(this);
-      OneClickEvents.RESULT_SLOT_UPDATE.register(this);
+      OneClickEvents.SLOT_UPDATE.register(this);
       OneClickEvents.CONTAINER_RESYNC.register(this);
       ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
          if (screen instanceof StonecutterScreen) {
@@ -116,13 +117,21 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
    }
 
    @Override
-   public void onResultSlotUpdate(OneClickItemStack stack) {
+   public void onSlotUpdate(int slot, OneClickItemStack stack) {
+      if (!(Minecraft.getInstance().gui.screen() instanceof StonecutterScreen)) return;
+      if (slot == StonecutterMenu.INPUT_SLOT) {
+         // The client rebuilds its recipe list when the input changes, so a repeat that found it empty can retry.
+         debug("stonecutter input slot set by server: " + stack.count() + " " + stack.stack().getItem());
+         wakeRepeat();
+      } else if (slot == StonecutterMenu.RESULT_SLOT && !stack.isEmpty()) {
+         onResultSlotUpdate(stack);
+      }
+   }
+
+   private void onResultSlotUpdate(OneClickItemStack stack) {
       if (!hasOp()) {
          debug("onResultSlotUpdate(stonecutter): no active operation, ignoring " + stack.count() + " " + stack.stack()
-            .getItemName().getString(), () -> {
-            Screen screen = Minecraft.getInstance().gui.screen();
-            return screen instanceof StonecutterScreen;
-         });
+            .getItemName().getString());
          wakeRepeat();
          return;
       }

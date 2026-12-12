@@ -15,8 +15,7 @@
     "v21_2.RecipeBookComponentAccessor",
     "v21_2.RecipeBookComponentMixin",
     "v21_2.RecipeBookPageMixin",
-    "v21_2.StonecutterScreenMixin",
-    "v21_2.ClientPlayNetworkHandlerMixin"
+    "v21_2.StonecutterScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
