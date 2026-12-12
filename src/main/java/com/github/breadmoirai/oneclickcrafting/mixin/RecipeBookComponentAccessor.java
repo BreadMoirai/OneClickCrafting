@@ -1,4 +1,4 @@
-//? if >=1.21.2 {
+//? >=1.21.2 {
 package com.github.breadmoirai.oneclickcrafting.mixin;
 
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
@@ -15,8 +15,4 @@ public interface RecipeBookComponentAccessor {
    @Accessor
    RecipeCollection getLastRecipeCollection();
 }
-//? } else {
-/*package com.github.breadmoirai.oneclickcrafting.mixin;
-
-public interface RecipeBookComponentAccessor {}
-*///? }
+//?}

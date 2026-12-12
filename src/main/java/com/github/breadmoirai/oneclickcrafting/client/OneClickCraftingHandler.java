@@ -7,8 +7,6 @@ import com.github.breadmoirai.oneclickcrafting.recipebook.OneClickRecipe;
 
 import static com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod.debug;
 
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
@@ -44,27 +42,21 @@ public class OneClickCraftingHandler extends OneClickHandler implements OneClick
       OneClickEvents.RECIPE_CLICK.register(this);
       OneClickEvents.SLOT_UPDATE.register(this);
       OneClickEvents.CONTAINER_RESYNC.register(this);
-      ScreenEvents.BEFORE_INIT.register((_, screen, _, _) -> {
-         if (screen instanceof InventoryScreen || screen instanceof CraftingScreen) {
-            ScreenEvents.afterTick(screen).register(_ -> {
-               tickResync();
-               if (hasOp() && awaitingDecision && pendingResyncs == 0) decide();
-               tick();
-            });
-            ScreenKeyboardEvents.beforeKeyPress(screen)
-               //$ if >= 1.21.9 '.register((screen2, key) -> {' else '.register((screen2, key, _, _) -> {'
-               .register((screen2, key) -> {
-                  //~ if >=1.21.9 'key' -> 'key.key()'
-                  if (mod.input.repeatLast.guard(key.key())) return;
-                  onRepeatKeyPressed();
-               });
-            ScreenEvents.remove(screen).register(_ -> {
-               clearOp();
-               pendingResyncs = 0;
-               awaitingDecision = false;
-            });
-         }
-      });
+      attachToScreens(screen -> screen instanceof InventoryScreen || screen instanceof CraftingScreen);
+   }
+
+   @Override
+   protected void onScreenTick() {
+      tickResync();
+      if (hasOp() && awaitingDecision && pendingResyncs == 0) decide();
+      tick();
+   }
+
+   @Override
+   protected void onScreenClosed() {
+      clearOp();
+      pendingResyncs = 0;
+      awaitingDecision = false;
    }
 
    @Override

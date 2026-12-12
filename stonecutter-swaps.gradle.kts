@@ -12,11 +12,14 @@ extra["swaps"] = mapOf(
         "menu.getNumberOfVisibleRecipes()" to "menu.getVisibleRecipes().size()",
 
         "oneclickcrafting.recipebook.placer.v21_9" to "oneclickcrafting.recipebook.placer.v26_4",
+        "oneclickcrafting.input.keymappings.v21_9" to "oneclickcrafting.input.keymappings.v26_4",
         "oneclickcrafting.testmod.recipebookhelper.v26_1" to "oneclickcrafting.testmod.recipebookhelper.v26_4",
     ),
     "26.3" to mapOf(
         "InputConstants.Type.KEYSYM" to "InputConstants.Type.KEYBOARD",
         "getClientLevel" to "getConnection",
+
+        "oneclickcrafting.input.keystate.v21_9" to "oneclickcrafting.input.keystate.v26_3",
     ),
     "26.2" to mapOf(
         "Minecraft.getInstance().screen" to "Minecraft.getInstance().gui.screen()",
@@ -46,6 +49,10 @@ extra["swaps"] = mapOf(
     ),
     "1.21.9" to mapOf(
         "oneclickcrafting.recipebook.placer.v21_6" to "oneclickcrafting.recipebook.placer.v21_9",
+        "oneclickcrafting.input.keymappings.v20_1" to "oneclickcrafting.input.keymappings.v21_9",
+        "oneclickcrafting.input.keystate.v20_1" to "oneclickcrafting.input.keystate.v21_9",
+        "oneclickcrafting.input.screenkeys.v20_1" to "oneclickcrafting.input.screenkeys.v21_9",
+        "DEFAULT_REPEAT_INTERVAL = 1" to "DEFAULT_REPEAT_INTERVAL = 0",
 
         "oneclickcrafting.testmod.context.v21_6" to "oneclickcrafting.testmod.context.v21_9",
         "oneclickcrafting.testmod.recipebookhelper.v21_6" to "oneclickcrafting.testmod.recipebookhelper.v21_9",

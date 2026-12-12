@@ -4,8 +4,6 @@ import com.github.breadmoirai.oneclickcrafting.event.OneClickEvents;
 import com.github.breadmoirai.oneclickcrafting.item.OneClickItemStack;
 import com.github.breadmoirai.oneclickcrafting.operation.OneClickStonecuttingOperation;
 import com.github.breadmoirai.oneclickcrafting.stonecutter.OneClickStonecutterRecipe;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.StonecutterScreen;
@@ -34,22 +32,18 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
       OneClickEvents.STONECUTTER_CLICK.register(this);
       OneClickEvents.SLOT_UPDATE.register(this);
       OneClickEvents.CONTAINER_RESYNC.register(this);
-      ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-         if (screen instanceof StonecutterScreen) {
-            ScreenEvents.afterTick(screen).register(screen2 -> {
-               tickResultWait();
-               tick();
-            });
-            ScreenKeyboardEvents.beforeKeyPress(screen)
-               //$ if >= 1.21.9 '.register((screen2, key) -> {' else '.register((screen2, key, _, _) -> {'
-               .register((screen2, key) -> {
-                  //~ if >=1.21.9 'key' -> 'key.key()'
-                  if (mod.input.repeatLast.guard(key.key())) return;
-                  onRepeatKeyPressed();
-               });
-            ScreenEvents.remove(screen).register(screen2 -> clearOp());
-         }
-      });
+      attachToScreens(screen -> screen instanceof StonecutterScreen);
+   }
+
+   @Override
+   protected void onScreenTick() {
+      tickResultWait();
+      tick();
+   }
+
+   @Override
+   protected void onScreenClosed() {
+      clearOp();
    }
 
    /**

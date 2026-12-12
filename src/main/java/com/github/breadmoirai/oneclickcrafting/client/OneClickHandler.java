@@ -1,6 +1,11 @@
 package com.github.breadmoirai.oneclickcrafting.client;
 
+import com.github.breadmoirai.oneclickcrafting.input.screenkeys.v21_9.ScreenKeys;
 import com.github.breadmoirai.oneclickcrafting.operation.OneClickOperation;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.gui.screens.Screen;
+
+import java.util.function.Predicate;
 
 import static com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod.debug;
 
@@ -42,6 +47,28 @@ public abstract class OneClickHandler {
    }
 
    public abstract void onInitialize();
+
+   /**
+    * Hooks this handler into every screen {@code accepts} says it works on: it ticks with the screen, the repeat
+    * key reaches it, and it is told when the screen closes.
+    */
+   protected final void attachToScreens(Predicate<Screen> accepts) {
+      ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+         if (!accepts.test(screen)) return;
+         ScreenEvents.afterTick(screen).register(screen2 -> onScreenTick());
+         ScreenKeys.onKeyPress(screen, key -> {
+            if (mod.input.repeatLast.guard(key)) return;
+            onRepeatKeyPressed();
+         });
+         ScreenEvents.remove(screen).register(screen2 -> onScreenClosed());
+      });
+   }
+
+   /** Runs every tick the handler's screen is open. */
+   protected abstract void onScreenTick();
+
+   /** The handler's screen was closed: drop whatever was in progress. */
+   protected abstract void onScreenClosed();
 
    public final void tick() {
       if (!mod.input.repeatLast.isDown()) {
