@@ -22,10 +22,7 @@ extra["swaps"] = mapOf(
         "oneclickcrafting.input.keystate.v21_9" to "oneclickcrafting.input.keystate.v26_3",
     ),
     "26.2" to mapOf(
-        "Minecraft.getInstance().screen" to "Minecraft.getInstance().gui.screen()",
-        "minecraft.screen" to "minecraft.gui.screen()",
-        "client.screen instanceof" to "client.gui.screen() instanceof",
-        "mc.screen" to "mc.gui.screen()",
+        "oneclickcrafting.client.screen.v20_1" to "oneclickcrafting.client.screen.v26_2",
     ),
     "26.1" to mapOf(
         "net.minecraft.client.resources.sounds" to "net.minecraft.client.sounds",

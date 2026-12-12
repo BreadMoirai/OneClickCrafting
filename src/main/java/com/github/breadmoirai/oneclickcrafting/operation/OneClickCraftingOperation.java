@@ -1,9 +1,9 @@
 package com.github.breadmoirai.oneclickcrafting.operation;
 
+import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
 import com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod;
 import com.github.breadmoirai.oneclickcrafting.item.OneClickItemStack;
 import com.github.breadmoirai.oneclickcrafting.recipebook.OneClickRecipe;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -53,7 +53,7 @@ public class OneClickCraftingOperation extends OneClickOperation {
     * @return true if any input slot is at max stack size
     */
    public boolean anySlotMax() {
-      Screen screen = Minecraft.getInstance().gui.screen();
+      Screen screen = Screens.current();
       int maxGridSlot = screen instanceof InventoryScreen ? 4 : screen instanceof CraftingScreen ? 9 : 0;
       for (int slotIdx = 1; slotIdx <= maxGridSlot; slotIdx++) {
          OneClickItemStack s = getMod().inventory.getSlot(slotIdx);
@@ -66,7 +66,7 @@ public class OneClickCraftingOperation extends OneClickOperation {
 
    @Override
    public boolean craft() {
-      Screen screen = Minecraft.getInstance().gui.screen();
+      Screen screen = Screens.current();
       if (!(screen instanceof InventoryScreen || screen instanceof CraftingScreen)) return false;
       if (isDrop()) {
          if (isShift()) {

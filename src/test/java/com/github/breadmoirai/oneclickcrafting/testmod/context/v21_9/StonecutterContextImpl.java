@@ -1,6 +1,7 @@
 //? >=1.21.9 <=1.21.11 {
 /*package com.github.breadmoirai.oneclickcrafting.testmod.context.v26_1;
 
+import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
 import com.github.breadmoirai.oneclickcrafting.testmod.context.StonecutterContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -34,7 +35,7 @@ public class StonecutterContextImpl extends StonecutterContext {
       // Wait for the server to process any previous craft before clicking again.
       wait(3);
       context.runOnClient(mc -> {
-         if (!(mc.gui.screen() instanceof StonecutterScreen screen)) {
+         if (!(Screens.current() instanceof StonecutterScreen screen)) {
             throw new AssertionError("clickRecipeButton: not in a StonecutterScreen");
          }
          StonecutterMenu menu = screen.getMenu();
@@ -59,7 +60,7 @@ public class StonecutterContextImpl extends StonecutterContext {
    @Override
    protected void putOneItemInInputSlot(String itemId) {
       context.runOnClient(mc -> {
-         if (!(mc.gui.screen() instanceof StonecutterScreen screen)) {
+         if (!(Screens.current() instanceof StonecutterScreen screen)) {
             throw new AssertionError("putOneItemInInputSlot: not in a StonecutterScreen");
          }
          StonecutterMenu menu = screen.getMenu();

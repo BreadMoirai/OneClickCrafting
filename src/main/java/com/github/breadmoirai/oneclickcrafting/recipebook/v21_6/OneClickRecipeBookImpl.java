@@ -1,6 +1,7 @@
 //? >=1.21.2 {
 package com.github.breadmoirai.oneclickcrafting.recipebook.v21_6;
 
+import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
 import com.github.breadmoirai.oneclickcrafting.mixin.AbstractRecipeBookScreenAccessor;
 import com.github.breadmoirai.oneclickcrafting.mixin.ClientRecipeBookAccessor;
 import com.github.breadmoirai.oneclickcrafting.mixin.RecipeBookComponentAccessor;
@@ -63,7 +64,7 @@ public class OneClickRecipeBookImpl implements OneClickRecipeBook {
 
    private static RecipeBookComponent<?> getComponent(Minecraft minecraft) {
       if (minecraft.player == null) return null;
-      if (!(minecraft.gui.screen() instanceof AbstractRecipeBookScreen<? extends RecipeBookMenu> screen)) return null;
+      if (!(Screens.current() instanceof AbstractRecipeBookScreen<? extends RecipeBookMenu> screen)) return null;
       return ((AbstractRecipeBookScreenAccessor) screen).getRecipeBookComponent();
    }
 }

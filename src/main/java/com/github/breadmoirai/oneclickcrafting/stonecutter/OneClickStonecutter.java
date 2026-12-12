@@ -1,5 +1,6 @@
 package com.github.breadmoirai.oneclickcrafting.stonecutter;
 
+import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
 import com.github.breadmoirai.oneclickcrafting.stonecutter.v26_1.StonecutterRecipes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.StonecutterScreen;
@@ -17,7 +18,7 @@ public class OneClickStonecutter {
       Minecraft minecraft = Minecraft.getInstance();
       if (minecraft.player == null) return;
       if (minecraft.gameMode == null) return;
-      if (!(minecraft.gui.screen() instanceof StonecutterScreen screen)) return;
+      if (!(Screens.current() instanceof StonecutterScreen screen)) return;
       StonecutterMenu menu = screen.getMenu();
       menu.clickMenuButton(minecraft.player, recipeId);
       StonecutterRecipes.playSelectSound(minecraft);
@@ -28,7 +29,7 @@ public class OneClickStonecutter {
    public OneClickStonecutterRecipe getRecipe(int recipeId) {
       Minecraft minecraft = Minecraft.getInstance();
       if (minecraft.level == null) return OneClickStonecutterRecipe.EMPTY;
-      if (!(minecraft.gui.screen() instanceof StonecutterScreen screen)) return OneClickStonecutterRecipe.EMPTY;
+      if (!(Screens.current() instanceof StonecutterScreen screen)) return OneClickStonecutterRecipe.EMPTY;
       StonecutterMenu menu = screen.getMenu();
       int count = StonecutterRecipes.count(menu);
       if (count == 0) {

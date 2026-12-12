@@ -1,5 +1,6 @@
 package com.github.breadmoirai.oneclickcrafting.client;
 
+import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
 import com.github.breadmoirai.oneclickcrafting.event.OneClickEvents;
 import com.github.breadmoirai.oneclickcrafting.item.OneClickItemStack;
 import com.github.breadmoirai.oneclickcrafting.operation.OneClickStonecuttingOperation;
@@ -108,12 +109,12 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
 
    @Override
    public void onContainerResync() {
-      if (Minecraft.getInstance().gui.screen() instanceof StonecutterScreen) wakeRepeat();
+      if (Screens.current() instanceof StonecutterScreen) wakeRepeat();
    }
 
    @Override
    public void onSlotUpdate(int slot, OneClickItemStack stack) {
-      if (!(Minecraft.getInstance().gui.screen() instanceof StonecutterScreen)) return;
+      if (!(Screens.current() instanceof StonecutterScreen)) return;
       if (slot == StonecutterMenu.INPUT_SLOT) {
          // The client rebuilds its recipe list when the input changes, so a repeat that found it empty can retry.
          debug("stonecutter input slot set by server: " + stack.count() + " " + stack.stack().getItem());

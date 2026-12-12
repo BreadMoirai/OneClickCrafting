@@ -1,6 +1,7 @@
 //? >=26.1 <26.4 {
 /*package com.github.breadmoirai.oneclickcrafting.testmod.recipebookhelper.v26_4;
 
+import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
 import com.github.breadmoirai.oneclickcrafting.mixin.AbstractRecipeBookScreenAccessor;
 import com.github.breadmoirai.oneclickcrafting.mixin.ClientRecipeBookAccessor;
 import com.github.breadmoirai.oneclickcrafting.recipebook.OneClickRecipeBook;
@@ -37,7 +38,7 @@ public class RecipeBookHelperImpl extends RecipeBookHelper {
    @Override
    public void open() {
       if (context.computeOnClient(mc -> {
-         if (!(mc.gui.screen() instanceof AbstractRecipeBookScreen<? extends RecipeBookMenu> screen)) {
+         if (!(Screens.current() instanceof AbstractRecipeBookScreen<? extends RecipeBookMenu> screen)) {
             throw new AssertionError("openRecipeBook: not in an AbstractRecipeBookScreen");
          }
          RecipeBookComponent<?> component = ((AbstractRecipeBookScreenAccessor) screen).getRecipeBookComponent();
@@ -54,7 +55,7 @@ public class RecipeBookHelperImpl extends RecipeBookHelper {
    @Override
    public void clickRecipeButton(String targetItemId, int mouseButton) {
       double[] windowCoords = context.computeOnClient(mc -> {
-         if (!(mc.gui.screen() instanceof AbstractRecipeBookScreen<? extends RecipeBookMenu> screen)) {
+         if (!(Screens.current() instanceof AbstractRecipeBookScreen<? extends RecipeBookMenu> screen)) {
             throw new AssertionError("clickRecipeButton: not in an AbstractRecipeBookScreen");
          }
          RecipeBookComponent<?> component = ((AbstractRecipeBookScreenAccessor) screen).getRecipeBookComponent();
@@ -117,7 +118,7 @@ public class RecipeBookHelperImpl extends RecipeBookHelper {
    public String clickMultiOptionButton(int mouseButton, String... possibleItems) {
       Set<String> possible = new HashSet<>(Arrays.asList(possibleItems));
       String[] data = context.computeOnClient(mc -> {
-         if (!(mc.gui.screen() instanceof AbstractRecipeBookScreen<? extends RecipeBookMenu> screen)) {
+         if (!(Screens.current() instanceof AbstractRecipeBookScreen<? extends RecipeBookMenu> screen)) {
             throw new AssertionError("clickMultiOptionButton: not in an AbstractRecipeBookScreen");
          }
          RecipeBookComponent<?> component = ((AbstractRecipeBookScreenAccessor) screen).getRecipeBookComponent();
@@ -155,7 +156,7 @@ public class RecipeBookHelperImpl extends RecipeBookHelper {
    @Override
    public void clickOverlayButton(String targetItemId, int mouseButton) {
       double[] windowCoords = context.computeOnClient(mc -> {
-         if (!(mc.gui.screen() instanceof AbstractRecipeBookScreen<? extends RecipeBookMenu> screen)) {
+         if (!(Screens.current() instanceof AbstractRecipeBookScreen<? extends RecipeBookMenu> screen)) {
             throw new AssertionError("clickOverlayButton: not in an AbstractRecipeBookScreen");
          }
          RecipeBookComponent<?> component = ((AbstractRecipeBookScreenAccessor) screen).getRecipeBookComponent();

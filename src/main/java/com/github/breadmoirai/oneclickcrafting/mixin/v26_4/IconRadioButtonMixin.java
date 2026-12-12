@@ -1,8 +1,8 @@
 //? >=26.4 {
 package com.github.breadmoirai.oneclickcrafting.mixin.v26_4;
 
+import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
 import com.github.breadmoirai.oneclickcrafting.client.OneClickHooks;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.inventory.IconRadioButton;
 import net.minecraft.client.gui.screens.inventory.StonecutterScreen;
@@ -25,7 +25,7 @@ public abstract class IconRadioButtonMixin extends Button {
    @Override
    public boolean isValidClickButton(MouseButtonInfo buttonInfo) {
       if (OneClickHooks.isStonecutterRightClick(buttonInfo.button())
-         && Minecraft.getInstance().gui.screen() instanceof StonecutterScreen) {
+         && Screens.current() instanceof StonecutterScreen) {
          return true;
       }
       return super.isValidClickButton(buttonInfo);
@@ -33,7 +33,7 @@ public abstract class IconRadioButtonMixin extends Button {
 
    @Override
    public void onPress(InputWithModifiers input) {
-      StonecutterScreen screen = Minecraft.getInstance().gui.screen() instanceof StonecutterScreen s ? s : null;
+      StonecutterScreen screen = Screens.current() instanceof StonecutterScreen s ? s : null;
       int prevSelected = screen != null ? screen.getMenu().getSelectedRecipeIndex() : -1;
       super.onPress(input);
       if (screen == null || !(input instanceof MouseButtonEvent click)) return;

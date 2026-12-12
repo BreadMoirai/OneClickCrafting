@@ -1,5 +1,6 @@
 package com.github.breadmoirai.oneclickcrafting.testmod.suite;
 
+import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
 import com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod;
 import com.github.breadmoirai.oneclickcrafting.testmod.ConfigHelper;
 import com.github.breadmoirai.oneclickcrafting.testmod.inputhelper.VirtualKeyState;
@@ -96,9 +97,9 @@ public abstract class TestSuite {
       for (int attempt = 0; attempt < 3; attempt++) {
          context.getInput().pressKey(InputConstants.KEY_ESCAPE);
          wait(2);
-         if (context.computeOnClient(mc -> mc.gui.screen() == null)) break;
+         if (context.computeOnClient(mc -> Screens.current() == null)) break;
       }
-      context.waitFor(mc -> mc.gui.screen() == null);
+      context.waitFor(mc -> Screens.current() == null);
       waitForServerMenuClosed();
    }
 
@@ -334,7 +335,7 @@ public abstract class TestSuite {
    private String describeClientState() {
       return context.computeOnClient(mc -> {
          if (mc.player == null) return "no player";
-         var screen = mc.gui.screen();
+         var screen = Screens.current();
          return "screen=" + (screen == null ? "null" : screen.getClass().getSimpleName())
             + " menu=" + describeMenu(mc.player.containerMenu)
             + " inv=" + formatItemMap(countItems(mc.player.getInventory()));

@@ -1,5 +1,6 @@
 package com.github.breadmoirai.oneclickcrafting.testmod;
 
+import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
 import com.terraformersmc.modmenu.gui.ModsScreen;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.gui.OptionListWidget;
@@ -49,7 +50,7 @@ public class ConfigHelper {
       context.waitForScreen(ModsScreen.class);
 
       int[] entryCenter = context.computeOnClient(mc -> {
-         ModsScreen screen = (ModsScreen) mc.gui.screen();
+         ModsScreen screen = (ModsScreen) Screens.current();
          try {
             Field modListField = ModsScreen.class.getDeclaredField("modList");
             modListField.setAccessible(true);
@@ -92,7 +93,7 @@ public class ConfigHelper {
       context.waitTick();
 
       context.runOnClient(mc -> {
-         ModsScreen screen = (ModsScreen) mc.gui.screen();
+         ModsScreen screen = (ModsScreen) Screens.current();
          try {
             Field configField = ModsScreen.class.getDeclaredField("configureButton");
             configField.setAccessible(true);
@@ -124,7 +125,7 @@ public class ConfigHelper {
    public void saveAndCloseYacl() {
       context.tryClickScreenButton("yacl.gui.save");
       context.clickScreenButton("gui.done");
-      context.waitFor(mc -> !YACLScreen.class.isInstance(mc.gui.screen()));
+      context.waitFor(mc -> !YACLScreen.class.isInstance(Screens.current()));
    }
 
    /**
@@ -132,7 +133,7 @@ public class ConfigHelper {
     */
    public void closeModsScreen() {
       context.getInput().pressKey(InputConstants.KEY_ESCAPE);
-      context.waitFor(mc -> mc.gui.screen() == null || mc.gui.screen() instanceof TitleScreen);
+      context.waitFor(mc -> Screens.current() == null || Screens.current() instanceof TitleScreen);
    }
 
    // -------------------------------------------------------------------------
@@ -141,7 +142,7 @@ public class ConfigHelper {
 
    public boolean getYaclToggleState(String label) {
       return context.computeOnClient(mc -> {
-         YACLScreen screen = (YACLScreen) mc.gui.screen();
+         YACLScreen screen = (YACLScreen) Screens.current();
          OptionListWidget list = findOptionListWidget(screen);
          OptionListWidget.OptionEntry entry = findOptionEntry(list, label);
          @SuppressWarnings("unchecked")
@@ -152,7 +153,7 @@ public class ConfigHelper {
 
    public void clickYaclToggle(String label) {
       context.runOnClient(mc -> {
-         YACLScreen screen = (YACLScreen) mc.gui.screen();
+         YACLScreen screen = (YACLScreen) Screens.current();
          OptionListWidget list = findOptionListWidget(screen);
          OptionListWidget.OptionEntry entry = findOptionEntry(list, label);
          var dim = entry.widget.getDimension();

@@ -1,6 +1,7 @@
 //? <1.21.2 {
 /*package com.github.breadmoirai.oneclickcrafting.recipebook.v21_6;
 
+import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
 import com.github.breadmoirai.oneclickcrafting.mixin.v21_1.RecipeBookComponentAccessor;
 import com.github.breadmoirai.oneclickcrafting.recipebook.OneClickRecipe;
 import com.github.breadmoirai.oneclickcrafting.recipebook.OneClickRecipeBook;
@@ -22,10 +23,10 @@ public class OneClickRecipeBookImpl implements OneClickRecipeBook {
       if (minecraft.player == null) return null;
       RecipeBookComponent recipeBook;
       int containerId;
-      if (minecraft.gui.screen() instanceof InventoryScreen inv) {
+      if (Screens.current() instanceof InventoryScreen inv) {
          recipeBook = inv.getRecipeBookComponent();
          containerId = inv.getMenu().containerId;
-      } else if (minecraft.gui.screen() instanceof CraftingScreen craft) {
+      } else if (Screens.current() instanceof CraftingScreen craft) {
          recipeBook = craft.getRecipeBookComponent();
          containerId = craft.getMenu().containerId;
       } else {
@@ -44,9 +45,9 @@ public class OneClickRecipeBookImpl implements OneClickRecipeBook {
       Minecraft minecraft = Minecraft.getInstance();
       if (minecraft.player == null) return false;
       RecipeBookComponent recipeBook;
-      if (minecraft.gui.screen() instanceof InventoryScreen inv) {
+      if (Screens.current() instanceof InventoryScreen inv) {
          recipeBook = inv.getRecipeBookComponent();
-      } else if (minecraft.gui.screen() instanceof CraftingScreen craft) {
+      } else if (Screens.current() instanceof CraftingScreen craft) {
          recipeBook = craft.getRecipeBookComponent();
       } else {
          return false;

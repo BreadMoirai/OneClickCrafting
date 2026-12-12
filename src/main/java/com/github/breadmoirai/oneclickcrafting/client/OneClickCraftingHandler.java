@@ -1,5 +1,6 @@
 package com.github.breadmoirai.oneclickcrafting.client;
 
+import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
 import com.github.breadmoirai.oneclickcrafting.event.OneClickEvents;
 import com.github.breadmoirai.oneclickcrafting.item.OneClickItemStack;
 import com.github.breadmoirai.oneclickcrafting.operation.OneClickCraftingOperation;
@@ -7,7 +8,6 @@ import com.github.breadmoirai.oneclickcrafting.recipebook.OneClickRecipe;
 
 import static com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod.debug;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -133,7 +133,7 @@ public class OneClickCraftingHandler extends OneClickHandler implements OneClick
    @Override
    public void onSlotUpdate(int slot, OneClickItemStack stack) {
       if (slot != CraftingMenu.RESULT_SLOT || stack.isEmpty()) return;
-      Screen screen = Minecraft.getInstance().gui.screen();
+      Screen screen = Screens.current();
       if (!(screen instanceof InventoryScreen || screen instanceof CraftingScreen)) return;
       onResultSlotUpdate(stack);
    }

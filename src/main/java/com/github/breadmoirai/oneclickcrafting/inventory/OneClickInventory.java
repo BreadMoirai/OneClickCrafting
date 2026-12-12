@@ -1,5 +1,6 @@
 package com.github.breadmoirai.oneclickcrafting.inventory;
 
+import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
 import com.github.breadmoirai.oneclickcrafting.item.OneClickItemStack;
 import com.github.breadmoirai.oneclickcrafting.mixin.AbstractContainerMenuAccessor;
 import net.minecraft.client.Minecraft;
@@ -20,7 +21,7 @@ public class OneClickInventory {
 
    private static AbstractContainerMenu getMenu() {
       Minecraft minecraft = Minecraft.getInstance();
-      if (!(minecraft.gui.screen() instanceof AbstractContainerScreen<? extends AbstractContainerMenu> containerScreen))
+      if (!(Screens.current() instanceof AbstractContainerScreen<? extends AbstractContainerMenu> containerScreen))
          return null;
       return containerScreen.getMenu();
    }
