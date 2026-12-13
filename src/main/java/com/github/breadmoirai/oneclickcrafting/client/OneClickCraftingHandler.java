@@ -1,6 +1,6 @@
 package com.github.breadmoirai.oneclickcrafting.client;
 
-import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
+import com.github.breadmoirai.oneclickcrafting.client.screen.Screens;
 import com.github.breadmoirai.oneclickcrafting.event.OneClickEvents;
 import com.github.breadmoirai.oneclickcrafting.item.OneClickItemStack;
 import com.github.breadmoirai.oneclickcrafting.operation.OneClickCraftingOperation;

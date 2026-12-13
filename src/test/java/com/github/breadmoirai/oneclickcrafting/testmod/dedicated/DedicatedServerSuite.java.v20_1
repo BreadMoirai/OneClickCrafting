@@ -1,0 +1,15 @@
+package com.github.breadmoirai.oneclickcrafting.testmod.dedicated;
+
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+
+// Before 26.3 the testmod cannot start a dedicated server, so there is no suite to run.
+/**
+ * @since 1.20.1
+ */
+public final class DedicatedServerSuite {
+   private DedicatedServerSuite() {
+   }
+
+   public static void run(ClientGameTestContext context) {
+   }
+}

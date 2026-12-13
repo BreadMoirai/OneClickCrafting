@@ -1,6 +1,6 @@
 package com.github.breadmoirai.oneclickcrafting.inventory;
 
-import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
+import com.github.breadmoirai.oneclickcrafting.client.screen.Screens;
 import com.github.breadmoirai.oneclickcrafting.item.OneClickItemStack;
 import com.github.breadmoirai.oneclickcrafting.mixin.AbstractContainerMenuAccessor;
 import net.minecraft.client.Minecraft;

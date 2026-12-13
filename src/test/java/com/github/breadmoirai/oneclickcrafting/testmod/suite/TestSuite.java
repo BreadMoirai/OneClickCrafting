@@ -1,6 +1,6 @@
 package com.github.breadmoirai.oneclickcrafting.testmod.suite;
 
-import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
+import com.github.breadmoirai.oneclickcrafting.client.screen.Screens;
 import com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod;
 import com.github.breadmoirai.oneclickcrafting.testmod.ConfigHelper;
 import com.github.breadmoirai.oneclickcrafting.testmod.inputhelper.VirtualKeyState;

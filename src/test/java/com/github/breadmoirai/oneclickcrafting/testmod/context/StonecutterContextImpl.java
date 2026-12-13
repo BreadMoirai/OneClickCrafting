@@ -1,7 +1,7 @@
 package com.github.breadmoirai.oneclickcrafting.testmod.context;
 
-import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
-import com.github.breadmoirai.oneclickcrafting.testmod.clicks.v21_9.Clicks;
+import com.github.breadmoirai.oneclickcrafting.client.screen.Screens;
+import com.github.breadmoirai.oneclickcrafting.testmod.clicks.Clicks;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.inventory.StonecutterScreen;

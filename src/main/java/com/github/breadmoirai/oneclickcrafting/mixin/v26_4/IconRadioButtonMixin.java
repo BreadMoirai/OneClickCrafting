@@ -1,7 +1,7 @@
 //? >=26.4 {
 package com.github.breadmoirai.oneclickcrafting.mixin.v26_4;
 
-import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
+import com.github.breadmoirai.oneclickcrafting.client.screen.Screens;
 import com.github.breadmoirai.oneclickcrafting.client.OneClickHooks;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.inventory.IconRadioButton;

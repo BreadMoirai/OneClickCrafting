@@ -1,7 +1,7 @@
 package com.github.breadmoirai.oneclickcrafting.stonecutter;
 
-import com.github.breadmoirai.oneclickcrafting.client.screen.v26_2.Screens;
-import com.github.breadmoirai.oneclickcrafting.stonecutter.v26_1.StonecutterRecipes;
+import com.github.breadmoirai.oneclickcrafting.client.screen.Screens;
+import com.github.breadmoirai.oneclickcrafting.stonecutter.StonecutterRecipes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.StonecutterScreen;
 import net.minecraft.world.inventory.StonecutterMenu;

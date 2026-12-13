@@ -3,7 +3,7 @@ package com.github.breadmoirai.oneclickcrafting.client;
 import com.github.breadmoirai.oneclickcrafting.config.OneClickCraftingConfig;
 import com.github.breadmoirai.oneclickcrafting.event.OneClickEvents;
 import com.github.breadmoirai.oneclickcrafting.input.MouseButtons;
-import com.github.breadmoirai.oneclickcrafting.recipebook.ref.v21_6.OneClickRecipes;
+import com.github.breadmoirai.oneclickcrafting.recipebook.ref.OneClickRecipes;
 
 /**
  * What the click and key mixins decide the same way on every version. The mixins differ in what they inject into

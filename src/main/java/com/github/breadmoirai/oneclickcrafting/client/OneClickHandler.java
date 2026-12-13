@@ -1,6 +1,6 @@
 package com.github.breadmoirai.oneclickcrafting.client;
 
-import com.github.breadmoirai.oneclickcrafting.input.screenkeys.v21_9.ScreenKeys;
+import com.github.breadmoirai.oneclickcrafting.input.screenkeys.ScreenKeys;
 import com.github.breadmoirai.oneclickcrafting.operation.OneClickOperation;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.gui.screens.Screen;

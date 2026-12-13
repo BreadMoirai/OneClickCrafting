@@ -158,3 +158,14 @@ stonecutter {
         }
     }
 }
+
+// Only the live variant of each version-variant class belongs in this version's generated tree.
+apply(from = "../../stonecutter-variants.gradle.kts")
+@Suppress("UNCHECKED_CAST", "OPT_IN_USAGE")
+run {
+    val selectVariants = extra["selectVariants"] as (File, String, Boolean) -> Unit
+    val mc = sc.current.version
+    sc.tasks.generate.values.forEach { generate ->
+        generate.configure { doLast { selectVariants(destinationDir, mc, true) } }
+    }
+}

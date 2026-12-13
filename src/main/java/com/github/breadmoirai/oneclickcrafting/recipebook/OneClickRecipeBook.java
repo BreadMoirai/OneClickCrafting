@@ -1,6 +1,6 @@
 package com.github.breadmoirai.oneclickcrafting.recipebook;
 
-import com.github.breadmoirai.oneclickcrafting.recipebook.v21_6.OneClickRecipeBookImpl;
+import com.github.breadmoirai.oneclickcrafting.recipebook.OneClickRecipeBookImpl;
 
 public interface OneClickRecipeBook {
    static OneClickRecipeBook getInstance() {

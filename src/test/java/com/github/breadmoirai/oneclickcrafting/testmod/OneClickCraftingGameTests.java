@@ -1,6 +1,6 @@
 package com.github.breadmoirai.oneclickcrafting.testmod;
 
-import com.github.breadmoirai.oneclickcrafting.testmod.dedicated.v26_3.DedicatedServerSuite;
+import com.github.breadmoirai.oneclickcrafting.testmod.dedicated.DedicatedServerSuite;
 import com.github.breadmoirai.oneclickcrafting.testmod.inputhelper.InputHelper;
 import com.github.breadmoirai.oneclickcrafting.testmod.suite.TestSuite;
 import com.github.breadmoirai.oneclickcrafting.testmod.suite.*;

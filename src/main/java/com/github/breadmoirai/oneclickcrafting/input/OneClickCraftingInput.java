@@ -1,7 +1,7 @@
 package com.github.breadmoirai.oneclickcrafting.input;
 
-import com.github.breadmoirai.oneclickcrafting.input.keymappings.v26_4.KeyMappings;
-import com.github.breadmoirai.oneclickcrafting.input.keystate.v26_3.KeyState;
+import com.github.breadmoirai.oneclickcrafting.input.keymappings.KeyMappings;
+import com.github.breadmoirai.oneclickcrafting.input.keystate.KeyState;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.Arrays;
