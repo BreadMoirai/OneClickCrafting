@@ -38,12 +38,8 @@ public abstract class InputHelper {
       keyUp(InputConstants.KEY_LSHIFT);
    }
 
-   // InputConstants.MOD_SHIFT only exists from 1.21.9 on (see the swap in stonecutter-swaps.gradle.kts); before
-   // that the modifier bit came from GLFW_MOD_SHIFT, which has the same value (1).
-   private static final int MOD_SHIFT = InputConstants.MOD_SHIFT;
-
    public int getShiftMod() {
-      return VirtualKeyState.isHeld(InputConstants.KEY_LSHIFT) ? MOD_SHIFT : 0;
+      return VirtualKeyState.isHeld(InputConstants.KEY_LSHIFT) ? Modifiers.SHIFT : 0;
    }
 
    public void holdDrop() {

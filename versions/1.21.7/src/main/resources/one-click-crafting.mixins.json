@@ -11,12 +11,12 @@
     "ClientRecipeBookAccessor",
     "RecipeBookComponentAccessor",
     "KeyMappingAccessor",
-    "v21_2.OverlayRecipeButtonMixin",
-    "v21_2.OverlayRecipeComponentMixin",
-    "v21_2.RecipePlacementAccessor",
-    "v21_2.RecipeBookComponentMixin",
-    "v21_2.RecipeBookPageMixin",
-    "v21_2.StonecutterScreenMixin"
+    "OverlayRecipeButtonMixin",
+    "OverlayRecipeComponentMixin",
+    "RecipePlacementAccessor",
+    "RecipeBookComponentMixin",
+    "RecipeBookPageMixin",
+    "StonecutterScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -29,7 +29,7 @@ public class OneClickStonecutter {
       if (minecraft.level == null) return OneClickStonecutterRecipe.EMPTY;
       if (!(Screens.current() instanceof StonecutterScreen screen)) return OneClickStonecutterRecipe.EMPTY;
       StonecutterMenu menu = screen.getMenu();
-      int count = StonecutterRecipes.count(menu);
+      int count = VisibleRecipes.count(menu);
       if (count == 0) {
          debug("getRecipe(stonecutter): the client's recipe list is empty");
          return OneClickStonecutterRecipe.EMPTY;

@@ -51,7 +51,7 @@ public class OneClickInventory {
       int stateId = menu.getStateId();
       // Server state ids are 15-bit, so -1 never matches and the server always answers with a full sync.
       if (forceResync) ((AbstractContainerMenuAccessor) menu).oneclick$setStateId(-1);
-      minecraft.gameMode.handleContainerInput(menu.containerId, slotNum, mouseButton, action.mapping(), player);
+      ContainerClicks.click(minecraft.gameMode, menu, slotNum, mouseButton, action, player);
       if (forceResync) ((AbstractContainerMenuAccessor) menu).oneclick$setStateId(stateId);
    }
 

@@ -1,4 +1,3 @@
-//? >=26.3 {
 package com.github.breadmoirai.oneclickcrafting.testmod;
 
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -17,6 +16,8 @@ import java.util.Properties;
 /**
  * Presents a dedicated server and the client's connection to it as a {@link TestSingleplayerContext},
  * so the existing suites can run unchanged against a real network connection.
+ *
+ * @since 26.3
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class DedicatedServerWorld implements TestSingleplayerContext {
@@ -80,4 +81,3 @@ public final class DedicatedServerWorld implements TestSingleplayerContext {
       server.close();
    }
 }
-//?}

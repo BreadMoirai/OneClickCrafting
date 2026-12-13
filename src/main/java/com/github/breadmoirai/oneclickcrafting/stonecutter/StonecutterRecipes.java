@@ -17,10 +17,6 @@ public final class StonecutterRecipes {
    private StonecutterRecipes() {
    }
 
-   public static int count(StonecutterMenu menu) {
-      return menu.getVisibleRecipes().size();
-   }
-
    public static OneClickStonecutterRecipe get(Minecraft minecraft, StonecutterMenu menu, int index) {
       SelectableRecipe.SingleInputEntry<StonecutterRecipe> entry = menu.getVisibleRecipes().entries().get(index);
       ContextMap context = SlotDisplayContext.fromLevel(minecraft.level);

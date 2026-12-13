@@ -57,7 +57,7 @@ public abstract class TestSuite {
    }
 
    public static void prepareWorld(ClientGameTestContext context, TestSingleplayerContext world) {
-      world.getConnection().waitForChunksDownload();
+      ChunkWait.forDownload(world);
       world.getServer().runCommand("time set day");
       // Suppress hunger drain so survival mechanics don't interfere with tests
       // @a required — runCommand runs as the server console (@s = server, not player)

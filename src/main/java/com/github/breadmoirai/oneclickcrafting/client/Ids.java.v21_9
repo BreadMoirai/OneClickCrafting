@@ -1,0 +1,15 @@
+package com.github.breadmoirai.oneclickcrafting.client;
+
+import net.minecraft.resources.ResourceLocation;
+
+/**
+ * @since 1.21.9
+ */
+public final class Ids {
+   private Ids() {
+   }
+
+   public static ResourceLocation of(String path) {
+      return ResourceLocation.fromNamespaceAndPath("oneclickcrafting", path);
+   }
+}

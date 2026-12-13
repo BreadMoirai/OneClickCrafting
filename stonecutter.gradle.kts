@@ -102,8 +102,3 @@ tasks.register("verifyVariants") {
         if (problems.isNotEmpty()) throw GradleException("Version variants are not in the layout for $vcs (run `Reset active project`):\n" + problems.joinToString("\n") { "  $it" })
     }
 }
-
-// Let Stonecutter treat `Foo.java.v21_9` like a .java file, so swaps and conditions also apply to disabled variants.
-stonecutter handlers {
-    inherit("java", *variantVersions.map { "v" + it.removePrefix("1.").replace('.', '_') }.toTypedArray())
-}

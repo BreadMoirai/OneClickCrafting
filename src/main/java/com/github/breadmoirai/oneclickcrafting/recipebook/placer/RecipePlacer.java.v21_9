@@ -1,6 +1,6 @@
 package com.github.breadmoirai.oneclickcrafting.recipebook.placer;
 
-import com.github.breadmoirai.oneclickcrafting.mixin.v21_9.RecipePlacementAccessor;
+import com.github.breadmoirai.oneclickcrafting.mixin.RecipePlacementAccessor;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
 import net.minecraft.world.item.crafting.display.RecipeDisplayId;

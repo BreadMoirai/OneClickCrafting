@@ -1,6 +1,6 @@
 package com.github.breadmoirai.oneclickcrafting.testmod.recipebookhelper.overlay;
 
-import com.github.breadmoirai.oneclickcrafting.testmod.mixin.v26_4.RecipeBookComponentOverlayAccessor;
+import com.github.breadmoirai.oneclickcrafting.testmod.mixin.RecipeBookComponentOverlayAccessor;
 import net.minecraft.client.gui.screens.recipebook.OverlayRecipeComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookPage;

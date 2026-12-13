@@ -6,11 +6,11 @@
   "mixins": [],
   "client": [
     "InputConstantsMixin",
-    "v26_1.OutgoingPacketsMixin",
-    "v26_1.OverlayRecipeButtonRecipeAccessor",
-    "v26_1.OverlayRecipeComponentButtonsAccessor",
-    "v26_1.RecipeBookPageButtonsAccessor",
-    "v26_1.RecipeBookPageOverlayAccessor"
+    "OutgoingPacketsMixin",
+    "OverlayRecipeButtonRecipeAccessor",
+    "OverlayRecipeComponentButtonsAccessor",
+    "RecipeBookPageButtonsAccessor",
+    "RecipeBookPageOverlayAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

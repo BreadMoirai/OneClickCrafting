@@ -1,7 +1,5 @@
 package com.github.breadmoirai.oneclickcrafting.inventory;
 
-import net.minecraft.world.inventory.ContainerInput;
-
 public enum OneClickInventoryAction {
    PICKUP,
    QUICK_MOVE,
@@ -9,12 +7,5 @@ public enum OneClickInventoryAction {
    CLONE,
    THROW,
    QUICK_CRAFT,
-   PICKUP_ALL;
-
-   public ContainerInput mapping() {
-      return ContainerInput.valueOf(this.name());
-   }
-   
-   
-   
+   PICKUP_ALL
 }

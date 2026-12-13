@@ -1,0 +1,28 @@
+package com.github.breadmoirai.oneclickcrafting.mixin;
+
+import com.github.breadmoirai.oneclickcrafting.client.OneClickHooks;
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
+import net.minecraft.client.input.KeyEvent;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Redirect;
+
+/**
+ * @since 1.21.9
+ * @until 26.4
+ */
+@Mixin(RecipeBookComponent.class)
+public class RecipeBookComponentMixin {
+
+   @Redirect(
+      method = "keyPressed(Lnet/minecraft/client/input/KeyEvent;)Z",
+      at = @At(value = "INVOKE",
+         target = "Lnet/minecraft/client/input/KeyEvent;isSelection()Z")
+   )
+   private boolean overrideIsSelection(KeyEvent event) {
+      if (event.isSelection() && OneClickHooks.isRepeatKey(event.key())) {
+         return false;
+      }
+      return event.isSelection();
+   }
+}

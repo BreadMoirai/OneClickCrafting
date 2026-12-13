@@ -1,7 +1,6 @@
 package com.github.breadmoirai.oneclickcrafting.input.keymappings;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 
 /**
@@ -12,6 +11,6 @@ public final class KeyMappings {
    }
 
    public static KeyMapping register(String id) {
-      return KeyMappingHelper.registerKeyMapping(new KeyMapping(id, InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), "key.category.oneclickcrafting.keybindings"));
+      return KeyRegistrations.register(new KeyMapping(id, KeyTypes.KEYBOARD, InputConstants.UNKNOWN.getValue(), "key.category.oneclickcrafting.keybindings"));
    }
 }

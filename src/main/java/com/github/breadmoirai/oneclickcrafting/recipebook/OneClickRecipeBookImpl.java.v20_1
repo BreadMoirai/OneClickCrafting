@@ -1,12 +1,12 @@
 package com.github.breadmoirai.oneclickcrafting.recipebook;
 
 import com.github.breadmoirai.oneclickcrafting.client.screen.Screens;
-import com.github.breadmoirai.oneclickcrafting.mixin.v21_1.RecipeBookComponentAccessor;
+import com.github.breadmoirai.oneclickcrafting.mixin.RecipeBookComponentAccessor;
 import com.github.breadmoirai.oneclickcrafting.recipebook.OneClickRecipe;
 import com.github.breadmoirai.oneclickcrafting.recipebook.OneClickRecipeBook;
 import com.github.breadmoirai.oneclickcrafting.recipebook.ref.OneClickRecipes;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;

@@ -1,13 +1,15 @@
 package com.github.breadmoirai.oneclickcrafting.testmod.context;
 
 import com.github.breadmoirai.oneclickcrafting.client.screen.Screens;
+import com.github.breadmoirai.oneclickcrafting.inventory.ContainerClicks;
+import com.github.breadmoirai.oneclickcrafting.inventory.OneClickInventoryAction;
+import com.github.breadmoirai.oneclickcrafting.stonecutter.VisibleRecipes;
 import com.github.breadmoirai.oneclickcrafting.testmod.clicks.Clicks;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.inventory.StonecutterScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.StonecutterMenu;
 
@@ -36,13 +38,13 @@ public class StonecutterContextImpl extends StonecutterContext {
             throw new AssertionError("clickRecipeButton: not in a StonecutterScreen");
          }
          StonecutterMenu menu = screen.getMenu();
-         if (menu.getVisibleRecipes().size() == 0) {
+         if (VisibleRecipes.count(menu) == 0) {
             throw new AssertionError("clickRecipeButton: no available recipes (input slot empty?)");
          }
-         if (recipeIndex >= menu.getVisibleRecipes().size()) {
+         if (recipeIndex >= VisibleRecipes.count(menu)) {
             throw new AssertionError(
                "clickRecipeButton: recipeIndex " + recipeIndex
-                  + " out of range, available=" + menu.getVisibleRecipes().size());
+                  + " out of range, available=" + VisibleRecipes.count(menu));
          }
          // StonecutterScreen draws recipe buttons at (x+52, y+14), 16×18 px each, 4 columns.
          // x = (screenWidth - 176) / 2,  y = (screenHeight - 166) / 2.
@@ -73,9 +75,9 @@ public class StonecutterContextImpl extends StonecutterContext {
             throw new AssertionError(
                "putOneItemInInputSlot: item not found in player inventory: " + itemId);
          }
-         mc.gameMode.handleContainerInput(menu.containerId, sourceSlot.index, 0, ContainerInput.PICKUP, mc.player);
-         mc.gameMode.handleContainerInput(menu.containerId, 0, 1, ContainerInput.PICKUP, mc.player);
-         mc.gameMode.handleContainerInput(menu.containerId, sourceSlot.index, 0, ContainerInput.PICKUP, mc.player);
+         ContainerClicks.click(mc.gameMode, menu, sourceSlot.index, 0, OneClickInventoryAction.PICKUP, mc.player);
+         ContainerClicks.click(mc.gameMode, menu, 0, 1, OneClickInventoryAction.PICKUP, mc.player);
+         ContainerClicks.click(mc.gameMode, menu, sourceSlot.index, 0, OneClickInventoryAction.PICKUP, mc.player);
       });
       wait(2);
    }

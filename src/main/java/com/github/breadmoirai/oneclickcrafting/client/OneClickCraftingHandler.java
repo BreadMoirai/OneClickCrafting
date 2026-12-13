@@ -2,6 +2,7 @@ package com.github.breadmoirai.oneclickcrafting.client;
 
 import com.github.breadmoirai.oneclickcrafting.client.screen.Screens;
 import com.github.breadmoirai.oneclickcrafting.event.OneClickEvents;
+import com.github.breadmoirai.oneclickcrafting.item.ItemNames;
 import com.github.breadmoirai.oneclickcrafting.item.OneClickItemStack;
 import com.github.breadmoirai.oneclickcrafting.operation.OneClickCraftingOperation;
 import com.github.breadmoirai.oneclickcrafting.recipebook.OneClickRecipe;
@@ -136,8 +137,7 @@ public class OneClickCraftingHandler extends OneClickHandler implements OneClick
 
    private void onResultSlotUpdate(OneClickItemStack stack) {
       if (!hasOp()) {
-         debug("onResultSlotUpdate(crafting): no active operation, ignoring " + stack.count() + " " + stack.stack()
-            .getItemName().getString());
+         debug("onResultSlotUpdate(crafting): no active operation, ignoring " + stack.count() + " " + ItemNames.of(stack.stack()));
          return;
       }
       if (pendingResyncs > 0) {

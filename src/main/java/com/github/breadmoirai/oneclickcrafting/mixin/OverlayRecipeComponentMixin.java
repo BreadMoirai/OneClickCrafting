@@ -1,0 +1,26 @@
+package com.github.breadmoirai.oneclickcrafting.mixin;
+
+import com.github.breadmoirai.oneclickcrafting.client.OneClickHooks;
+import net.minecraft.client.gui.screens.recipebook.OverlayRecipeComponent;
+import net.minecraft.client.input.MouseButtonEvent;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Redirect;
+
+/**
+ * @since 26.4
+ */
+@Mixin(OverlayRecipeComponent.class)
+public abstract class OverlayRecipeComponentMixin {
+
+   @Redirect(
+      method = "mouseClicked(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z",
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/input/MouseButtonEvent;isLeftMouse()Z"
+      )
+   )
+   private boolean overrideLeftClickCondition(MouseButtonEvent click) {
+      return OneClickHooks.isCraftingRightClick(click.button()) || click.isLeftMouse();
+   }
+}

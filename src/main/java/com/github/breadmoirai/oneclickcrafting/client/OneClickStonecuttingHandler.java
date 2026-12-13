@@ -2,6 +2,7 @@ package com.github.breadmoirai.oneclickcrafting.client;
 
 import com.github.breadmoirai.oneclickcrafting.client.screen.Screens;
 import com.github.breadmoirai.oneclickcrafting.event.OneClickEvents;
+import com.github.breadmoirai.oneclickcrafting.item.ItemNames;
 import com.github.breadmoirai.oneclickcrafting.item.OneClickItemStack;
 import com.github.breadmoirai.oneclickcrafting.operation.OneClickStonecuttingOperation;
 import com.github.breadmoirai.oneclickcrafting.stonecutter.OneClickStonecutterRecipe;
@@ -124,8 +125,7 @@ public class OneClickStonecuttingHandler extends OneClickHandler implements OneC
 
    private void onResultSlotUpdate(OneClickItemStack stack) {
       if (!hasOp()) {
-         debug("onResultSlotUpdate(stonecutter): no active operation, ignoring " + stack.count() + " " + stack.stack()
-            .getItemName().getString());
+         debug("onResultSlotUpdate(stonecutter): no active operation, ignoring " + stack.count() + " " + ItemNames.of(stack.stack()));
          wakeRepeat();
          return;
       }

@@ -1,0 +1,11 @@
+package com.github.breadmoirai.oneclickcrafting.config;
+
+/**
+ * @since 1.20.1
+ */
+public final class VersionDefaults {
+   public static final int REPEAT_INTERVAL = 1;
+
+   private VersionDefaults() {
+   }
+}

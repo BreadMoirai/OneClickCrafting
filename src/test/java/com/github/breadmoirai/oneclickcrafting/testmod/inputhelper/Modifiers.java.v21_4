@@ -1,0 +1,11 @@
+package com.github.breadmoirai.oneclickcrafting.testmod.inputhelper;
+
+/**
+ * @since 1.21.4
+ */
+public final class Modifiers {
+   public static final int SHIFT = 1;
+
+   private Modifiers() {
+   }
+}
