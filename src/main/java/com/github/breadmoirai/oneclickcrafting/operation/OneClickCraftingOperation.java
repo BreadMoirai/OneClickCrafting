@@ -1,16 +1,25 @@
 package com.github.breadmoirai.oneclickcrafting.operation;
 
+import com.github.breadmoirai.oneclickcrafting.client.screen.Screens;
 import com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod;
 import com.github.breadmoirai.oneclickcrafting.item.OneClickItemStack;
-import com.github.breadmoirai.oneclickcrafting.operation.v26_1.OneClickCraftingOperationImpl;
+import com.github.breadmoirai.oneclickcrafting.recipebook.OneClickRecipe;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.CraftingScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 
-public abstract class OneClickCraftingOperation extends OneClickOperation{
-   public static OneClickCraftingOperation create(OneClickCraftingMod mod, int recipeId, int button) {
-      return new OneClickCraftingOperationImpl(mod, recipeId, button);
+import static com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod.debug;
+
+public class OneClickCraftingOperation extends OneClickOperation {
+   private final OneClickRecipe recipe;
+
+   public static OneClickCraftingOperation create(OneClickCraftingMod mod, OneClickRecipe recipe, int button) {
+      return new OneClickCraftingOperation(mod, recipe, button);
    }
 
-   public OneClickCraftingOperation(OneClickCraftingMod mod, int recipeId, int button, OneClickItemStack result) {
-      super(mod, recipeId, button, result);
+   public OneClickCraftingOperation(OneClickCraftingMod mod, OneClickRecipe recipe, int button) {
+      super(mod, recipe.id(), button, recipe.result());
+      this.recipe = recipe;
    }
 
    /**
@@ -21,7 +30,7 @@ public abstract class OneClickCraftingOperation extends OneClickOperation{
     *     – the grid already matches the clicked recipe AND the player's inventory
     *       has no additional matching ingredients (countCrafts == 1, limited to
     *       whatever is already in the grid).
-    * We therefore only call onResultSlotUpdated manually for this case, detected by
+    * We therefore only take the result without waiting for a slot update for this case, detected by
     * checking that the player's main inventory alone (without grid items) cannot
     * satisfy the recipe's crafting requirements — meaning no extra ingredients exist.
     * <p>
@@ -29,23 +38,44 @@ public abstract class OneClickCraftingOperation extends OneClickOperation{
     * the 3×3 crafting table grid (CraftingScreen, slots 1–9).
     * @return false if we should move the output item immediately
     */
+   @Override
    public boolean shouldWaitForResultSlotUpdate() {
-      return !(canCraftMore() || anySlotMax());
+      return getMod().recipeBook.waitsForResult() && !(canCraftMore() || anySlotMax());
    }
 
-   /**
-    * (a) countCrafts <= slotCount — inventory has no extra ingredients,
-    * detected by checking the inventory alone can't satisfy the recipe.
-    * @return true if clicking on a recipe would add more items into the input slots
-    */
-   public abstract boolean canCraftMore();
+   public boolean canCraftMore() {
+      return getMod().recipeBook.canCraftMore(recipe);
+   }
 
-   /**
-    * (b) slotCount >= maxCount — the slot is already at max stack size,
-    *  so nothing more can be added regardless of inventory contents.
-    * @return true if any input slot is at max stack size
-    */
-   public abstract boolean anySlotMax();
+   /** A slot already at max stack size takes nothing more, whatever the inventory holds. */
+   public boolean anySlotMax() {
+      Screen screen = Screens.current();
+      int maxGridSlot = screen instanceof InventoryScreen ? 4 : screen instanceof CraftingScreen ? 9 : 0;
+      for (int slotIdx = 1; slotIdx <= maxGridSlot; slotIdx++) {
+         OneClickItemStack s = getMod().inventory.getSlot(slotIdx);
+         if (!s.isEmpty() && s.count() >= s.stack().getMaxStackSize()) {
+            return true;
+         }
+      }
+      return false;
+   }
 
-   public abstract boolean craft();
+   @Override
+   public boolean craft() {
+      Screen screen = Screens.current();
+      if (!(screen instanceof InventoryScreen || screen instanceof CraftingScreen)) return false;
+      if (isDrop()) {
+         if (isShift()) {
+            debug("craft: drop stack (slot 0)");
+            getMod().inventory.dropResultStack(0);
+         } else {
+            debug("craft: drop item (slot 0)");
+            getMod().inventory.dropResultItem(0);
+         }
+      } else {
+         debug("craft: shift-click (slot 0)");
+         getMod().inventory.shiftClickResult(0);
+      }
+      return true;
+   }
 }

@@ -1,0 +1,15 @@
+package com.github.breadmoirai.oneclickcrafting.testmod.clicks;
+
+import net.minecraft.client.gui.components.events.GuiEventListener;
+
+/**
+ * @since 1.20.1
+ */
+public final class Clicks {
+   private Clicks() {
+   }
+
+   public static void click(GuiEventListener target, double x, double y, int button) {
+      target.mouseClicked(x, y, button);
+   }
+}

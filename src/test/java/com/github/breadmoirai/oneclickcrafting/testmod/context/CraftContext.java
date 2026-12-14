@@ -4,14 +4,7 @@ import com.github.breadmoirai.oneclickcrafting.testmod.suite.TestSuite;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
-/**
- * Abstracts a crafting interaction for either the recipe-book (inventory/crafting-table
- * screen) or the stonecutter, allowing generic test methods to exercise both surfaces
- * without code duplication.
- *
- * <p>Callers always call {@link #prepare(int)} (or the no-arg convenience overload)
- * before calling {@link #click} or reading {@link #output()}.
- */
+/** One crafting surface (recipe book or stonecutter), so a test can loop over all of them. Call prepare before click. */
 @SuppressWarnings("UnstableApiUsage")
 public abstract class CraftContext extends TestSuite {
 
@@ -28,34 +21,18 @@ public abstract class CraftContext extends TestSuite {
         this.outputCount = outputCount;
     }
 
-    /**
-     * Open the appropriate screen and give enough ingredients to produce
-     * {@code wantedResults} output items.
-     *
-     * <p>Also calls {@code clearInventory()} internally, so callers do not need to
-     * clear before preparing.
-     */
+    /** Clears the inventory first, so callers need not. */
     public abstract void prepare(int operations);
 
-    /** Trigger one craft action using the given mouse button (0 = left, 1 = right). */
     public abstract void click(int mouseButton);
 
-    /**
-     * The config-toggle label whose value enables or disables this crafting feature.
-     * Used by tests that verify the "disabled" behaviour.
-     */
     public abstract String featureToggleLabel();
 
-    /**
-     * Open the appropriate screen without clearing the inventory or giving items.
-     * Useful for tests that pre-populate the inventory before opening.
-     */
+    /** Unlike {@link #prepare}, leaves the inventory as it is. */
     public abstract void open();
 
-    /** Close the current screen. */
     public abstract void close();
 
-    /** Convenience overload: {@code prepare(outputPerCraft())}. */
     public void prepare() {
         prepare(1);
     }

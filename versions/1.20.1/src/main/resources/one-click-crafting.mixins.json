@@ -8,13 +8,12 @@
     "AbstractContainerMenuAccessor",
     "AbstractContainerMenuMixin",
     "KeyMappingAccessor",
-    "v20_1.ClientPlayNetworkHandlerMixin",
-    "v20_1.OverlayRecipeComponentMixin",
-    "v20_1.RecipeBookComponentAccessor",
-    "v20_1.RecipeBookPageMixin",
-    "v21_2.OverlayRecipeButtonMixin",
-    "v21_2.RecipeBookComponentMixin",
-    "v21_2.StonecutterScreenMixin"
+    "OverlayRecipeComponentMixin",
+    "RecipeBookComponentAccessor",
+    "RecipeBookPageMixin",
+    "OverlayRecipeButtonMixin",
+    "RecipeBookComponentMixin",
+    "StonecutterScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

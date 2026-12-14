@@ -25,6 +25,28 @@ jobs:
           echo "matrix=$matrix" | tee -a "$GITHUB_OUTPUT"
           [ "$matrix" != "[]" ]
 
+  # src/ must be checked in with the stored (26.4) version's variants live: see stonecutter-variants.gradle.kts.
+  variants:
+    name: Version variant layout
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+        with:
+          submodules: true
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+
+      - name: Verify Version Variants
+        run: bash ./gradlew verifyVariants
+
   client-tests:
     name: Client tests (${{ matrix.mc }})
     needs: versions
@@ -62,9 +84,9 @@ jobs:
   # Stable `test` check for branch protection: passes only if every version passed.
   test:
     if: always()
-    needs: [ versions, client-tests ]
+    needs: [ versions, variants, client-tests ]
     runs-on: ubuntu-latest
     steps:
       - name: Require all versions to pass
         run: |
-          [ "${{ needs.versions.result }}" = "success" ] && [ "${{ needs.client-tests.result }}" = "success" ]
+          [ "${{ needs.versions.result }}" = "success" ] && [ "${{ needs.variants.result }}" = "success" ] && [ "${{ needs.client-tests.result }}" = "success" ]

@@ -30,7 +30,6 @@ public final class VirtualKeyState {
         return HELD.contains(keycode);
     }
 
-    /** Releases all simulated keys — call at test teardown if needed. */
     public static void clear() {
         HELD.clear();
     }

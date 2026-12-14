@@ -20,10 +20,8 @@ public class OneClickTests extends TestSuite {
    protected ConfigHelper config;
    protected InputHelper input;
    protected final List<CraftContext> contexts;
-   /** Crafting-only contexts (recipe-book inventory + crafting table), excluding stonecutter. */
    protected final List<CraftContext> craftingContexts;
 
-   // Config label constants — exposed here so suite subclasses can reference them directly
    protected static final String LABEL_STONECUTTER = ConfigHelper.LABEL_STONECUTTER;
    protected static final String LABEL_LEFT_CLICK  = ConfigHelper.LABEL_LEFT_CLICK;
    protected static final String LABEL_RIGHT_CLICK = ConfigHelper.LABEL_RIGHT_CLICK;

@@ -2,7 +2,7 @@ package com.github.breadmoirai.oneclickcrafting.testmod.inputhelper;
 
 import com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod;
 import com.github.breadmoirai.oneclickcrafting.mixin.KeyMappingAccessor;
-import com.github.breadmoirai.oneclickcrafting.testmod.inputhelper.v26_1.InputHelperImpl;
+import com.github.breadmoirai.oneclickcrafting.testmod.inputhelper.InputHelperImpl;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.KeyMapping;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -38,16 +38,8 @@ public abstract class InputHelper {
       keyUp(InputConstants.KEY_LSHIFT);
    }
 
-   // InputConstants.MOD_SHIFT only exists from 1.21.9 on; before that the modifier bit came from
-   // GLFW_MOD_SHIFT, which has the same value (1).
-   //? if >=1.21.9 {
-   private static final int MOD_SHIFT = InputConstants.MOD_SHIFT;
-   //? } else {
-   /*private static final int MOD_SHIFT = 1;
-   *///? }
-
    public int getShiftMod() {
-      return VirtualKeyState.isHeld(InputConstants.KEY_LSHIFT) ? MOD_SHIFT : 0;
+      return VirtualKeyState.isHeld(InputConstants.KEY_LSHIFT) ? Modifiers.SHIFT : 0;
    }
 
    public void holdDrop() {
@@ -60,22 +52,12 @@ public abstract class InputHelper {
       keyUp(code);
    }
 
-   /**
-    * Presses the repeat key once.  When the repeat key is SPACE, also calls
-    * {@code placeLastRecipe()} after waiting one tick so the result-slot update
-    * that vanilla would fire via its SPACE handling is replicated.
-    */
    public void pressRepeatKey() {
       keyDown(REPEAT_KEY_CODE);
       keyUp(REPEAT_KEY_CODE);
       context.waitTick();
    }
 
-   /**
-    * Begins holding the repeat key.  When the repeat key is SPACE, also waits
-    * one tick and calls {@code placeLastRecipe()} to kick-start the first craft;
-    * subsequent crafts chain automatically via the server's grid auto-refill.
-    */
    public void holdRepeatKey() {
       keyDown(REPEAT_KEY_CODE);
    }

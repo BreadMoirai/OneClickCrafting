@@ -1,27 +1,21 @@
 package com.github.breadmoirai.oneclickcrafting.testmod;
 
+import com.github.breadmoirai.oneclickcrafting.client.screen.Screens;
 import com.terraformersmc.modmenu.gui.ModsScreen;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.gui.OptionListWidget;
 import dev.isxander.yacl3.gui.YACLScreen;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import com.github.breadmoirai.oneclickcrafting.testmod.clicks.Clicks;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.TitleScreen;
-//? >=1.21.9 {
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.MouseButtonInfo;
-//? }
 
 import java.lang.reflect.Field;
 import java.util.List;
 
-/**
- * Instance helper for opening and interacting with the mod's YACL config screen
- * via ModMenu. Instantiated once per test class and stored as {@code config}.
- */
 @SuppressWarnings("UnstableApiUsage")
 public class ConfigHelper {
 
@@ -40,16 +34,12 @@ public class ConfigHelper {
       this.context = context;
    }
 
-   // -------------------------------------------------------------------------
-   // Navigation
-   // -------------------------------------------------------------------------
-
    public void openConfigViaModMenu() {
       context.setScreen(() -> new ModsScreen(null));
       context.waitForScreen(ModsScreen.class);
 
       int[] entryCenter = context.computeOnClient(mc -> {
-         ModsScreen screen = (ModsScreen) mc.gui.screen();
+         ModsScreen screen = (ModsScreen) Screens.current();
          try {
             Field modListField = ModsScreen.class.getDeclaredField("modList");
             modListField.setAccessible(true);
@@ -65,12 +55,7 @@ public class ConfigHelper {
                if ("one-click-crafting".equals(id)) {
                   int rowTop = (int) modList.getClass()
                      .getMethod("getRowTop", int.class).invoke(modList, i);
-                  //? >=1.21.9 {
-                  int rowHeight = (int) entry.getClass()
-                     .getMethod("getHeight").invoke(entry);
-                  //? } else {
-                  /*int rowHeight = 36; // ModMenu 15.x fixed row height
-                  *///? }
+                  int rowHeight = rowHeight(entry);
                   int listX = (int) modList.getClass()
                      .getMethod("getX").invoke(modList);
                   int listWidth = (int) modList.getClass()
@@ -92,7 +77,7 @@ public class ConfigHelper {
       context.waitTick();
 
       context.runOnClient(mc -> {
-         ModsScreen screen = (ModsScreen) mc.gui.screen();
+         ModsScreen screen = (ModsScreen) Screens.current();
          try {
             Field configField = ModsScreen.class.getDeclaredField("configureButton");
             configField.setAccessible(true);
@@ -103,11 +88,7 @@ public class ConfigHelper {
             }
             double cx = btn.getX() + btn.getWidth() / 2.0;
             double cy = btn.getY() + btn.getHeight() / 2.0;
-            //? >=1.21.9 {
-            btn.mouseClicked(new MouseButtonEvent(cx, cy, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
-            //? } else {
-            /*btn.mouseClicked(cx, cy, InputConstants.MOUSE_BUTTON_LEFT);
-            *///? }
+            Clicks.click(btn, cx, cy, InputConstants.MOUSE_BUTTON_LEFT);
          } catch (ReflectiveOperationException e) {
             throw new RuntimeException(e);
          }
@@ -115,33 +96,21 @@ public class ConfigHelper {
       context.waitForScreen(YACLScreen.class);
    }
 
-   /**
-    * Saves any pending YACL changes and closes the screen.
-    *
-    * <p>In YACL 3.8.1+, "Save Changes" persists options but keeps the screen open;
-    * "Done" closes it. Both clicks are always issued.
-    */
+   /** In YACL 3.8.1+, "Save Changes" persists options but keeps the screen open; "Done" closes it. */
    public void saveAndCloseYacl() {
       context.tryClickScreenButton("yacl.gui.save");
       context.clickScreenButton("gui.done");
-      context.waitFor(mc -> !YACLScreen.class.isInstance(mc.gui.screen()));
+      context.waitFor(mc -> !YACLScreen.class.isInstance(Screens.current()));
    }
 
-   /**
-    * Closes ModsScreen by pressing Escape.
-    */
    public void closeModsScreen() {
       context.getInput().pressKey(InputConstants.KEY_ESCAPE);
-      context.waitFor(mc -> mc.gui.screen() == null || mc.gui.screen() instanceof TitleScreen);
+      context.waitFor(mc -> Screens.current() == null || Screens.current() instanceof TitleScreen);
    }
-
-   // -------------------------------------------------------------------------
-   // YACL toggle helpers  (must be called while YACLScreen is open)
-   // -------------------------------------------------------------------------
 
    public boolean getYaclToggleState(String label) {
       return context.computeOnClient(mc -> {
-         YACLScreen screen = (YACLScreen) mc.gui.screen();
+         YACLScreen screen = (YACLScreen) Screens.current();
          OptionListWidget list = findOptionListWidget(screen);
          OptionListWidget.OptionEntry entry = findOptionEntry(list, label);
          @SuppressWarnings("unchecked")
@@ -152,17 +121,22 @@ public class ConfigHelper {
 
    public void clickYaclToggle(String label) {
       context.runOnClient(mc -> {
-         YACLScreen screen = (YACLScreen) mc.gui.screen();
+         YACLScreen screen = (YACLScreen) Screens.current();
          OptionListWidget list = findOptionListWidget(screen);
          OptionListWidget.OptionEntry entry = findOptionEntry(list, label);
          var dim = entry.widget.getDimension();
-         //? >=1.21.9 {
-         entry.widget.mouseClicked(new MouseButtonEvent(dim.centerX(), dim.centerY(), new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
-         //? } else {
-         /*entry.widget.mouseClicked(dim.centerX(), dim.centerY(), InputConstants.MOUSE_BUTTON_LEFT);
-         *///? }
+         Clicks.click(entry.widget, dim.centerX(), dim.centerY(), InputConstants.MOUSE_BUTTON_LEFT);
       });
       context.waitTick();
+   }
+
+   /** ModMenu 15.x (before 1.21.9) has no getHeight on its list entries: its rows have a fixed height. */
+   private static int rowHeight(Object entry) throws ReflectiveOperationException {
+      try {
+         return (int) entry.getClass().getMethod("getHeight").invoke(entry);
+      } catch (NoSuchMethodException e) {
+         return 36;
+      }
    }
 
    public void setYaclToggle(String label, boolean desired) {
@@ -170,10 +144,6 @@ public class ConfigHelper {
          clickYaclToggle(label);
       }
    }
-
-   // -------------------------------------------------------------------------
-   // Private widget-tree helpers
-   // -------------------------------------------------------------------------
 
    private static OptionListWidget findOptionListWidget(YACLScreen screen) {
       OptionListWidget result = findInChildren(screen.children(), OptionListWidget.class);

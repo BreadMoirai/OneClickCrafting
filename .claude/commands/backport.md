@@ -1,4 +1,7 @@
-Add support for Minecraft version $ARGUMENTS to this Stonecutter mod project. Follow these steps in order:
+Add support for Minecraft version $ARGUMENTS to this Stonecutter mod project. Follow these steps in order.
+
+This project uses **version variants**, not conditions or swaps: where a call differs between versions it sits in a small adapter class whose variants are sibling files (`Foo.java`, `Foo.java.v21_9`, ...), each declaring `@since <first version>` (and `@until` when a class stops existing) in its class javadoc. See `stonecutter-variants.gradle.kts` and the `minecraft` skill's `references/stonecutter.md`. There is no `stonecutter-swaps.gradle.kts`; never add `//?` conditions or swaps to shared code.
+
 
 ## Step 0 — Pre-flight: Look up dependency versions
 
@@ -77,31 +80,19 @@ Run the Gradle task to switch the active Stonecutter version:
 
 If you get an I/O error, first run `./gradlew --stop` then retry.
 
-## Step 6 — Extend version conditionals optimistically
+## Step 6 — Widen the variants that already cover the nearest version
 
-Before attempting to compile, find all stonecutter version conditions whose range includes the nearest existing version but not the new one, and extend them to include the new version. For example, when backporting to 1.21.8:
+For each group, the variant with the greatest `@since` not above $ARGUMENTS is the live one. Find variants that start at the nearest existing version:
 
 ```bash
-grep -rn ">=1.21.9 <=1.21.11" src/
+grep -rln "@since <NEAREST>" src/
 ```
 
-For each match, widen the lower bound to include the new version:
-- `//? >=1.21.9 <=1.21.11 {` → `//? >=$ARGUMENTS <=1.21.11 {`
-- Inline conditions like `*///?} >=1.21.9 <=1.21.11 {` → `*///?} >=$ARGUMENTS <=1.21.11 {`
-- Do this for files in versioned **main** package dirs only
+If a group already works on $ARGUMENTS unchanged, lower that variant's `@since` to $ARGUMENTS and rename its extension to the matching tag (`.v21_6`). If $ARGUMENTS needs different code, add an earlier variant in Step 8.
 
-**IMPORTANT — do NOT extend test code conditions below 1.21.4.** Test code in `src/test/` requires the Fabric client gametest API which only exists for MC >= 1.21.4. If the new version is below 1.21.4, skip `src/test/` entirely when extending conditions — the test srcDirs are already cleared in `build.gradle.kts` for those versions.
+**Do NOT extend test code below 1.21.4** (the client gametest API does not exist earlier; test srcDirs are cleared in `build.gradle.kts` via `hasClientGameTestApi`).
 
-Also search for **exact-version conditions** targeting the nearest existing version — these also need widening:
-```bash
-grep -rn "//? {NEAREST_VERSION} {" src/
-```
-For example `//? 1.21.8 {` must become `//? >=$ARGUMENTS <=1.21.8 {` when backporting to $ARGUMENTS.
-
-After changes, resync Stonecutter:
-```
-./gradlew "Set active project to $ARGUMENTS"
-```
+Resync after changes: `./gradlew "Set active project to $ARGUMENTS"`.
 
 ## Step 7 — Attempt a build
 
@@ -120,135 +111,24 @@ Collect all compiler errors. Do not fix anything yet — read and understand all
 
 ## Step 8 — Fix errors iteratively
 
-Work through compile errors one category at a time:
+Prefer the lightest tool, in this order:
 
-### Package rename after extending lower bound
+1. **Plain shared code** when a replacement API exists on every supported version.
+2. **A new variant of an existing adapter** (`Foo.java.v<tag>` with `@since $ARGUMENTS`, or lower an existing `@since`).
+3. **A new adapter** extracted from the differing call in shared code (static helper, constant holder, or interface/impl), with a variant per side of the boundary. The adapter takes and returns stable types and converts inside (see `ContainerClicks`, `ItemNames`, `KeyTypes`, `VisibleRecipes`).
+4. **A larger interface/impl or abstract class** only when behaviour differs.
 
-**Naming convention:** Versioned packages are named after the **minimum** MC version they run on — e.g. `v21_9` for code guarded with `>=1.21.9`. If you extended a package's lower bound in Step 6 (e.g. `v21_9` now runs on `>=$ARGUMENTS <=1.21.11`), rename the package to match the new minimum after the backport compiles. This rename touches:
+A variant is plain source written in its own era's spelling (class names, imports, methods) with the unversioned package that matches its directory. The live variant for the stored layout is `Foo.java`; others are `Foo.java.v<tag>` where `<tag>` is the `@since` (`1.21.9` → `v21_9`, 1.x drops `1.`). Neighbouring identical variants are one file with the earlier `@since`.
 
-1. Create new versioned dirs and copy with `sed 's/v21_11/v21_9/g'` to fix package declarations:
-   ```bash
-   mkdir -p src/main/java/.../subsystem/v21_9
-   sed 's/v21_11/v21_9/g' src/main/java/.../subsystem/v21_11/Foo.java \
-       > src/main/java/.../subsystem/v21_9/Foo.java
-   ```
-2. Factory import lines in shared files (e.g. `OneClickInventory.java`, `OneClickStonecutter.java`) — these use Stonecutter inline conditions controlled by the active version
-3. `stonecutter-swaps.gradle.kts` — replace all `v21_11` keys with `v21_9` (use `replace_all`)
-4. `versions/*/src/main/resources/one-click-crafting.mixins.json` — update the mixin class ref
-5. `versions/*/src/test/resources/oneclickcraftingtestmod.mixins.json` — update the package field
-6. Commented-out `v21_11` package refs inside `v26_1/` files (they show the "else branch" class)
-7. Delete the old `v21_11/` directories
+### Mixins
 
-After rename, resync (`./gradlew "Set active project to $ARGUMENTS"`) and compile all 1.21.x versions.
+Every mixin with version-specific signatures or behaviour is a variant group in the single `mixin` package (`src/main/java/.../mixin/Foo.java` + `Foo.java.v<tag>`), test mixins in `testmod/mixin`. A mixin that stops existing gets `@until <version>` on its newest variant; one introduced later is a single file with `@since`.
 
-### Simple renames (applies to all call sites across all versions)
-
-Add swaps to `stonecutter-swaps.gradle.kts` under the appropriate version key. Example format:
-```kotlin
-"$ARGUMENTS" to mapOf(
-    "OldClassName" to "NewClassName",
-    "old.package.name" to "new.package.name",
-),
-```
-After adding swaps, resync: `./gradlew "Set active project to $ARGUMENTS"` then rebuild.
-
-### Complex behavioral/mixin changes (new versioned class needed)
-
-When the API surface, method signatures, or behavior changed incompatibly:
-1. Determine the minimum version this code applies to (the new version being backported, or an existing version if shared).
-2. Create a new package `oneclickcrafting.<subsystem>.v<version_underscored>` (e.g. `v21_9` for 1.21.9).
-3. Write a new implementation class in that package. Wrap the entire class body in a stonecutter condition:
-   ```java
-   //? if <version_condition> {
-   package com.github.breadmoirai.oneclickcrafting.<subsystem>.v<version>;
-   // ... full class content ...
-   //? }
-   ```
-4. Add the package swap to `stonecutter-swaps.gradle.kts` so the correct versioned package is selected per version.
-
-### Mixin versioning rule (CRITICAL)
-
-**Every mixin that has version-specific method signatures or behavior must be a separate class file in a versioned package.** Do NOT add inline stonecutter conditions inside a mixin class in a versioned package — there must be no nested conditions within versioned package files.
-
-- If a mixin needs different behavior across versions, create separate `v21_8/FooMixin.java`, `v21_9/FooMixin.java`, etc.
-- The outer condition at the top of the file (e.g. `//? <=1.21.8 {`) is the only condition allowed in a versioned package file.
-- Register each versioned mixin separately in the appropriate `versions/*/src/main/resources/one-click-crafting.mixins.json`.
-- Mixin entries in `mixins.json` **must be alphabetically sorted**.
-
-**`@ModifyVariable at HEAD` loses the original value — preserve it if needed.** When `@ModifyVariable` modifies a parameter (e.g., converting `button=1` to `button=0` so vanilla treats a right-click as left-click), subsequent `@Inject` callbacks that capture that parameter from the LVT see the **modified** value. If the original value must be passed downstream (e.g., to `onRecipeClick` so it knows the click was a right-click), stash it in a `@Unique` instance field before modifying:
-
-```java
-@Unique private int oneclick$originalButton;
-
-@ModifyVariable(method = "mouseClicked(DDI)Z", at = @At("HEAD"), argsOnly = true, ordinal = 0)
-private int overrideLeftClickCondition(int button) {
-    this.oneclick$originalButton = button;
-    if (button == 1 && ...) return 0;
-    return button;
-}
-
-@Inject(method = "mouseClicked(DDI)Z", at = @At(value = "RETURN", ordinal = 1))
-private void onClickSuccess(double x, double y, int button, CallbackInfoReturnable<Boolean> cir) {
-    OneClickEvents.RECIPE_CLICK.invoker().onRecipeClick(..., this.oneclick$originalButton);
-}
-```
-
-Failure to do this causes `onRecipeClick` to always receive `button=0`, which is evaluated against `isEnableLeftClick()` — left-click is disabled by default, so the operation is silently rejected and nothing is crafted.
-
-### Stonecutter swap conflict: use chained swaps, never inline conditions
-
-Stonecutter rejects "Ambiguous replacement" when two version entries map the same source string to different targets (e.g., `"1.21.8" to mapOf("v21_9" to "v21_8")` conflicts with `"26.1" to mapOf("v21_9" to "v26_1")`).
-
-**Never resolve this with inline conditions in factory files.** Instead, use chained swaps:
-
-- Each version entry maps FROM the previous version's name TO its own name.
-- `"1.21.9"` maps `v21_8` → `v21_9`; `"26.1"` maps `v21_9` → `v26_1`. No conflict because the source strings differ.
-- Swaps must use full package-path specificity (e.g., `"oneclickcrafting.recipebook.v21_8"` → `"oneclickcrafting.recipebook.v21_9"`), never bare `v21_8` fragments.
-
-```kotlin
-"1.21.9" to mapOf(
-    "oneclickcrafting.recipebook.v21_8" to "oneclickcrafting.recipebook.v21_9",
-    "oneclickcrafting.testmod.context.v21_8" to "oneclickcrafting.testmod.context.v21_9",
-    "oneclickcrafting.testmod.recipebookhelper.v21_8" to "oneclickcrafting.testmod.recipebookhelper.v21_9",
-),
-```
-
-Factory files (e.g., `OneClickRecipeBook.java`, `StonecutterContext.java`) use the highest/latest version's import in the vcsVersion source (e.g., `v26_1` for MC 26.1). When Stonecutter switches to an older version, it applies the swap chain in reverse — unwinding each version's swaps in order to produce the correct import for that version.
+Register each mixin by simple name in `versions/*/src/main/resources/one-click-crafting.mixins.json` (and `versions/*/src/test/resources/oneclickcraftingtestmod.mixins.json` for versions >= 1.21.4) of the versions where it exists. **Entries must be alphabetically sorted.** A wrong entry fails at game launch, so run the game tests after touching mixins.
 
 ### Accessor abstraction
 
-Mixin accessor interfaces (e.g., `RecipeBookComponentAccessor`) that differ across versions should:
-1. Be placed in versioned packages (`v21_8/`, `v21_9/`, `v26_1/`)
-2. Only be used inside the corresponding versioned impl class (e.g., `OneClickRecipeBookImpl`)
-3. Expose the functionality via a version-agnostic interface method (e.g., `craftRecipe(collection, id, shift)` on `OneClickRecipeBook`)
-4. Test helpers must NOT import versioned accessors directly — they call the interface method instead
-
-For versions where the accessor method signature differs (e.g., 2-param vs 3-param `tryPlaceRecipe`), handle the difference inside the versioned impl class and keep the interface method signature stable.
-
-The version condition syntax (see https://stonecutter.kikugie.dev/wiki/config/params#condition-syntax):
-- `>=1.21.9` — at least this version
-- `<1.21.11` — below this version
-- `>=1.21.9 <1.21.11` — range
-
-### Single call-site differences (local swap or condition)
-
-When only one location differs, use an inline stonecutter comment rather than a new file:
-
-Local swap (replaces one expression):
-```java
-//~ if >=1.21.9 'expressionForLessThan1.21.9()' /*? -> */ 'expressionForGreaterThanEqualTo1.21.9()'
-```
-
-Local condition block (replaces a block of code):
-```java
-//? if >=1.21.9 {
-newBlock();
-//? } else {
-/*
-oldBlock();
-*/
-//? }
-```
+Accessor interfaces that differ across versions are variants of one accessor class, used only inside an adapter/impl. Expose a version-agnostic method; tests never use the accessor directly.
 
 ## Step 9 — Resync and rebuild after each fix
 
@@ -274,42 +154,17 @@ Before running tests, confirm you haven't broken any other version:
 ./gradlew compileJava
 ```
 
-This is sufficient — `compileTestJava` for versions < 1.21.4 is `NO-SOURCE` (harmless), and Stonecutter already applies the correct swaps per version.
+This is sufficient — `compileTestJava` for versions < 1.21.4 is `NO-SOURCE` (harmless), and each version's generated tree holds that version's live variants. Also run `./gradlew verifyVariants` after `Reset active project`.
 
-## Step 10.5 — Rename versioned packages to match their new lower bound
+## Step 10.5 — Realign variants to their new lower bound
 
-After a successful backport, any versioned package whose lower bound was extended must be renamed so the package name reflects the new minimum. For example, if `v21_8` now runs on `>=1.21.6 <=1.21.11`, it must be renamed to `v21_6`.
+1. Lower the `@since` of any widened variant and rename its extension to match (`Foo.java.v21_7` → `Foo.java.v21_6`); only the javadoc changes if it is the live file.
+2. Merge identical neighbouring variants into one file with the earlier `@since`.
+3. Fix `@until` where a boundary moved.
+4. Update `versions/*/src/main/resources/one-click-crafting.mixins.json` (and the test mixins json for >= 1.21.4) so each lists exactly the mixins live in that version.
+5. `./gradlew "Reset active project"`, `./gradlew verifyVariants`, then compile all versions.
 
-**Which packages need renaming:** every package directory whose version condition lower bound was changed in Step 6.
-
-**Rename procedure** (do all in one pass, then resync once):
-
-1. **Create new dirs and copy files** — use `sed` to rewrite every occurrence of the old package fragment:
-   ```bash
-   mkdir -p src/main/java/.../subsystem/v21_6
-   sed 's/oneclickcrafting\.subsystem\.v21_8/oneclickcrafting.subsystem.v21_6/g' \
-       src/main/java/.../subsystem/v21_8/Foo.java \
-       > src/main/java/.../subsystem/v21_6/Foo.java
-   ```
-   Repeat for every file/directory that moved.
-
-2. **Update factory file imports** — the shared factory files (`OneClickInventory.java`, `OneClickStonecutter.java`, etc.) reference the old package name in the *currently active* view. Change them directly to the new name (e.g. `v21_8` → `v21_6`). The swap chain carries the rename forward to higher versions at build time.
-
-3. **Update `stonecutter-swaps.gradle.kts`** — replace old package fragment with new one in every swap entry. Also update any intermediate-version files (e.g. `v21_9/OneClickRecipeBookImpl.java`) whose commented-out "else branch" package declaration (line 2) still names the old package — update it to the new name so the swap chain resolves correctly.
-
-4. **Update `versions/*/src/main/resources/one-click-crafting.mixins.json`** — for every version that uses the renamed mixin package, replace `v21_8.MixinName` → `v21_6.MixinName`. Likewise for `versions/*/src/test/resources/oneclickcraftingtestmod.mixins.json` **only for versions >= 1.21.4** (earlier versions have empty test srcDirs and their test mixins.json client array should be empty).
-
-5. **Update `v26_1/` commented-out "else branch" refs** — the `v26_1/` files contain a comment showing the older package name on line 2. Update those to the new name.
-
-6. **Delete old directories.**
-
-7. **Resync and compile all versions:**
-   ```bash
-   ./gradlew "Set active project to $ARGUMENTS"
-   ./gradlew compileJava
-   ```
-
-**Test package naming exception:** Test versioned packages (`testmod/inputhelper/vXX`, `testmod/mixin/vXX`) are named after the minimum version that has the client gametest API, not the minimum MC version the code runs on. If you extended a main code package from `>=1.21.4` to `>=1.21.2`, the main package is renamed `v21_2` but the test package **stays** `v21_4` — tests don't run on 1.21.2 or 1.21.3 regardless.
+Test variants never start below 1.21.4.
 
 ## Step 11 — Run tests
 
@@ -370,15 +225,11 @@ grep "output mismatch\|output matched\|Operation created" versions/$ARGUMENTS/ru
 ```
 If you see 4–5 consecutive "output mismatch (got=air)" lines before each "output matched", the server is sending extra intermediate updates and the fix below applies. If you see 0–1 mismatch lines per craft, the issue is something else.
 
-**Fix**: add version-conditional waits around the `holdRepeatKey` blocks in `RepeatLastTests`. For the no-shift variants, multiply the existing wait by ~3:
+**Fix**: put the wait behind a tiny test adapter with a variant per boundary (a constant such as `REPEAT_TICKS`: 200 with `@since 1.21.4`, 65 with `@since 1.21.8`) and use it around the `holdRepeatKey` blocks in `RepeatLastTests`. For the no-shift variants, multiply the existing wait by ~3:
 
 ```java
 input.holdRepeatKey();
-//? if <1.21.8 {
-/*wait(200);*/
-//? } else {
-wait(65);
-//? }
+wait(Waits.REPEAT_TICKS);
 input.releaseRepeatKey();
 ```
 
@@ -412,9 +263,7 @@ Add a new publish step to `.github/workflows/modrinth.yml` for the new version, 
 
 Summarize what changed:
 - Dependency versions used (Fabric loader, Fabric API, YACL, ModMenu)
-- Which versioned package conditions were extended (e.g. `>=1.21.10` → `>=1.21.9`)
-- Which swaps were added to `stonecutter-swaps.gradle.kts`
-- Which new versioned classes were created and why
-- Which local conditions/swaps were used and where
+- Which variants were added, lowered or merged, and which adapter classes were extracted
+- Which mixins were added or removed for the new version
 - Test results for the new version
 - Note any pre-existing test failures in other versions that are unrelated to the backport

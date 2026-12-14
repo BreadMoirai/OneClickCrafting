@@ -1,5 +1,6 @@
 package com.github.breadmoirai.oneclickcrafting.testmod.suite;
 
+import com.github.breadmoirai.oneclickcrafting.client.screen.Screens;
 import com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod;
 import com.github.breadmoirai.oneclickcrafting.testmod.ConfigHelper;
 import com.github.breadmoirai.oneclickcrafting.testmod.inputhelper.VirtualKeyState;
@@ -56,26 +57,14 @@ public abstract class TestSuite {
    }
 
    public static void prepareWorld(ClientGameTestContext context, TestSingleplayerContext world) {
-      world.getConnection().waitForChunksDownload();
-      // @a required — runCommand runs as the server console (@s = server, not player)
+      ChunkWait.forDownload(world);
       world.getServer().runCommand("time set day");
       // Suppress hunger drain so survival mechanics don't interfere with tests
+      // @a required — runCommand runs as the server console (@s = server, not player)
       world.getServer().runCommand("effect give @a minecraft:saturation 1000000 255 true");
       context.waitTick();
    }
 
-   /**
-    * Closes the current screen by pressing Escape and waits until the game HUD
-    * is active (screen == null, i.e. back in the world) <em>and</em> the server has
-    * processed the close.
-    *
-    * <p>The client switches back to its inventory menu immediately, but the server keeps
-    * the old menu (e.g. a crafting table's) until the close packet arrives. Inventory
-    * changes made in that window (such as the {@code /clear} + {@code /give} of the next
-    * test's prepare) are sent under the old container id, which the client drops, and
-    * {@code InventoryMenu.transferState} then marks them as already synced — leaving the
-    * client permanently showing the stale inventory.
-    */
    /** Upper bound for a craft to finish on its own; a slow runner needs far less than this. */
    private static final int CRAFT_FINISH_TIMEOUT_TICKS = 100;
 
@@ -96,12 +85,20 @@ public abstract class TestSuite {
       for (int attempt = 0; attempt < 3; attempt++) {
          context.getInput().pressKey(InputConstants.KEY_ESCAPE);
          wait(2);
-         if (context.computeOnClient(mc -> mc.gui.screen() == null)) break;
+         if (context.computeOnClient(mc -> Screens.current() == null)) break;
       }
-      context.waitFor(mc -> mc.gui.screen() == null);
+      context.waitFor(mc -> Screens.current() == null);
       waitForServerMenuClosed();
    }
 
+   /**
+    * The client switches back to its inventory menu immediately, but the server keeps
+    * the old menu (e.g. a crafting table's) until the close packet arrives. Inventory
+    * changes made in that window (such as the {@code /clear} + {@code /give} of the next
+    * test's prepare) are sent under the old container id, which the client drops, and
+    * {@code InventoryMenu.transferState} then marks them as already synced — leaving the
+    * client permanently showing the stale inventory.
+    */
    private void waitForServerMenuClosed() {
       final int timeoutTicks = 100;
       for (int tick = 0; tick < timeoutTicks; tick++) {
@@ -113,10 +110,6 @@ public abstract class TestSuite {
       throw new AssertionError("Server did not process the container close within " + timeoutTicks
          + " ticks [client " + describeClientState() + " | server " + describeServerState() + "]");
    }
-
-   // -------------------------------------------------------------------------
-   // Server command helpers
-   // -------------------------------------------------------------------------
 
    protected void clearInventory() {
       world.getServer().runCommand("clear @a");
@@ -159,10 +152,6 @@ public abstract class TestSuite {
       context.waitForScreen(screen);
    }
 
-   // -------------------------------------------------------------------------
-   // Wait helpers
-   // -------------------------------------------------------------------------
-
    protected void waitTick() {
       context.waitTick();
    }
@@ -183,10 +172,6 @@ public abstract class TestSuite {
          // The assertion that follows reports what actually happened.
       }
    }
-
-   // -------------------------------------------------------------------------
-   // Inventory assertions
-   // -------------------------------------------------------------------------
 
    protected void assertInventoryEmpty() {
       assertInventoryExact(Collections.emptyMap());
@@ -245,10 +230,6 @@ public abstract class TestSuite {
       }
    }
 
-   // -------------------------------------------------------------------------
-   // Ground item assertions
-   // -------------------------------------------------------------------------
-
    protected void assertItemOnGround(String itemId) {
       try {
          context.waitFor(mc -> {
@@ -279,15 +260,10 @@ public abstract class TestSuite {
       }
    }
 
-   // -------------------------------------------------------------------------
-   // Misc helpers
-   // -------------------------------------------------------------------------
-
    protected int stacks(int stacks) {
       return stacks * 64;
    }
 
-   /** Total count of {@code itemId} in the player's inventory (0 if there is no player). */
    protected static int inventoryCount(Minecraft mc, String itemId) {
       if (mc.player == null) return 0;
       var inv = mc.player.getInventory();
@@ -299,7 +275,6 @@ public abstract class TestSuite {
       return total;
    }
 
-   /** Total count of {@code itemId} in item entities within 16 blocks of the player. */
    protected static int groundCount(Minecraft mc, String itemId) {
       if (mc.player == null || mc.level == null) return 0;
       AABB box = mc.player.getBoundingBox().inflate(16.0);
@@ -307,10 +282,6 @@ public abstract class TestSuite {
             e -> BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).toString().equals(itemId))
          .stream().mapToInt(e -> e.getItem().getCount()).sum();
    }
-
-   // -------------------------------------------------------------------------
-   // Private helpers
-   // -------------------------------------------------------------------------
 
    private Map<String, Integer> snapshotInventory() {
       return context.computeOnClient(mc ->
@@ -334,7 +305,7 @@ public abstract class TestSuite {
    private String describeClientState() {
       return context.computeOnClient(mc -> {
          if (mc.player == null) return "no player";
-         var screen = mc.gui.screen();
+         var screen = Screens.current();
          return "screen=" + (screen == null ? "null" : screen.getClass().getSimpleName())
             + " menu=" + describeMenu(mc.player.containerMenu)
             + " inv=" + formatItemMap(countItems(mc.player.getInventory()));

@@ -1,20 +1,21 @@
 package com.github.breadmoirai.oneclickcrafting.event;
 
 import com.github.breadmoirai.oneclickcrafting.item.OneClickItemStack;
+import com.github.breadmoirai.oneclickcrafting.recipebook.OneClickRecipe;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 
 public interface OneClickEvents {
    Event<RecipeClick> RECIPE_CLICK = EventFactory.createArrayBacked(RecipeClick.class,
-      (listeners) -> (recipeId, button) -> {
+      (listeners) -> (recipe, button) -> {
          for (RecipeClick listener : listeners) {
-            listener.onRecipeClick(recipeId, button);
+            listener.onRecipeClick(recipe, button);
          }
       });
-   Event<ResultSlotUpdate> RESULT_SLOT_UPDATE = EventFactory.createArrayBacked(ResultSlotUpdate.class,
-      (listeners) -> (stack) -> {
-         for (ResultSlotUpdate listener : listeners) {
-            listener.onResultSlotUpdate(stack);
+   Event<SlotUpdate> SLOT_UPDATE = EventFactory.createArrayBacked(SlotUpdate.class,
+      (listeners) -> (slot, stack) -> {
+         for (SlotUpdate listener : listeners) {
+            listener.onSlotUpdate(slot, stack);
          }
       });
    Event<ContainerResync> CONTAINER_RESYNC = EventFactory.createArrayBacked(ContainerResync.class,
@@ -31,16 +32,17 @@ public interface OneClickEvents {
       });
 
    interface RecipeClick {
-      void onRecipeClick(int recipeId, int button);
-   }
-
-   interface ResultSlotUpdate {
-      void onResultSlotUpdate(OneClickItemStack stack);
+      void onRecipeClick(OneClickRecipe recipe, int button);
    }
 
    /**
-    * The server replaced the contents of the open container in one full sync.
+    * The server set a slot of the open container. Fired after the client applied it, so the menu already reflects
+    * the new stack. {@code slot} is the menu slot index; the receiver decides which slots it cares about.
     */
+   interface SlotUpdate {
+      void onSlotUpdate(int slot, OneClickItemStack stack);
+   }
+
    interface ContainerResync {
       void onContainerResync();
    }

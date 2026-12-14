@@ -7,9 +7,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 
 import java.util.List;
 
-/**
- * Basic crafting and drop-key tests, covering both the recipe-book and stonecutter.
- */
 @SuppressWarnings("UnstableApiUsage")
 public class BasicCraftTests extends OneClickTests {
 
@@ -17,14 +14,10 @@ public class BasicCraftTests extends OneClickTests {
       super(context, world);
    }
 
-   // =========================================================================
-   // Left-click tests
-   // =========================================================================
-
    public void leftClickDisabledNoAction() {
       for (CraftContext ctx : contexts) {
          ctx.prepare();
-         ctx.click(LEFT); // left-click
+         ctx.click(LEFT);
          wait(2);
          assertInventoryEmpty();
          ctx.close();
@@ -40,7 +33,7 @@ public class BasicCraftTests extends OneClickTests {
 
       for (CraftContext ctx : contexts) {
          ctx.prepare();
-         ctx.click(LEFT); // left-click
+         ctx.click(LEFT);
          wait(2);
          assertInventoryAtLeast(ctx.outputItem, ctx.outputCount);
          ctx.close();
@@ -52,14 +45,10 @@ public class BasicCraftTests extends OneClickTests {
       config.closeModsScreen();
    }
 
-   // =========================================================================
-   // Right-click tests
-   // =========================================================================
-
    public void rightClickMovesToInventory() {
       for (CraftContext ctx : contexts) {
          ctx.prepare();
-         ctx.click(RIGHT); // right-click
+         ctx.click(RIGHT);
          wait(2);
          assertInventoryAtLeast(ctx.outputItem, ctx.outputCount);
          ctx.close();
@@ -85,10 +74,6 @@ public class BasicCraftTests extends OneClickTests {
          config.closeModsScreen();
       }
    }
-
-   // =========================================================================
-   // Drop-key tests
-   // =========================================================================
 
    public void dropKeyDropsItem() {
       for (CraftContext ctx : contexts) {

@@ -5,11 +5,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 
-/**
- * {@link CraftContext} implementation that uses the recipe-book in a crafting
- * table screen to perform crafting. Identical to {@link InventoryContext} except
- * that {@link #open()} places and opens a crafting table rather than the inventory.
- */
 @SuppressWarnings("UnstableApiUsage")
 public class CraftingTableContext extends InventoryContext {
 

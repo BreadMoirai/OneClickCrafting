@@ -9,15 +9,14 @@
     "AbstractContainerMenuMixin",
     "AbstractRecipeBookScreenAccessor",
     "ClientRecipeBookAccessor",
+    "RecipeBookComponentAccessor",
     "KeyMappingAccessor",
-    "v26_1.AbstractCraftingMenuMixin",
-    "v26_1.StonecutterMenuMixin",
-    "v26_4.AbstractRecipeBookScreenMixin",
-    "v26_4.IconRadioButtonMixin",
-    "v26_4.OverlayRecipeButtonMixin",
-    "v26_4.OverlayRecipeComponentMixin",
-    "v26_4.RecipeBookComponentAccessor",
-    "v26_4.RecipeButtonMixin"
+    "AbstractRecipeBookScreenMixin",
+    "IconRadioButtonMixin",
+    "OverlayRecipeButtonMixin",
+    "OverlayRecipeComponentMixin",
+    "RecipePlacementAccessor",
+    "RecipeButtonMixin"
   ],
   "injectors": {
     "defaultRequire": 1

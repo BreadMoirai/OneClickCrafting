@@ -10,12 +10,14 @@ stonecutter active "26.4"
 // Forward (toUnnamed=false): replaces standalone _ with unused1, unused2, ... (per file)
 // Reverse (toUnnamed=true):  replaces unusedN back to _
 fun transformUnnamedVars(toUnnamed: Boolean) {
+    // Version variants (Foo.java.v21_9) hold JDK 22+ code too, and one of them becomes live on the next switch.
+    val javaSource = Regex(""".+\.java(\.v\d+(_\d+)+)?""")
     val unnamedPattern = Regex("""\b_\b""")
     val renamedPattern = Regex("""\bunused\d+\b""")
     listOf("src/main/java", "src/test/java").forEach { srcPath ->
         val dir = rootProject.file(srcPath)
         if (!dir.exists()) return@forEach
-        dir.walkTopDown().filter { it.isFile && it.extension == "java" }.forEach { file ->
+        dir.walkTopDown().filter { it.isFile && javaSource.matches(it.name) }.forEach { file ->
             val original = file.readText()
             val transformed = if (toUnnamed) {
                 renamedPattern.replace(original, "_")
@@ -59,4 +61,44 @@ afterEvaluate {
     tasks.findByName("stonecutterSwitchTo26.2")?.finalizedBy("restoreUnnamedVars")
     tasks.findByName("stonecutterSwitchTo26.3")?.finalizedBy("restoreUnnamedVars")
     tasks.findByName("stonecutterSwitchTo26.4")?.finalizedBy("restoreUnnamedVars")
+}
+
+apply(from = "stonecutter-variants.gradle.kts")
+@Suppress("UNCHECKED_CAST")
+val selectVariants = extra["selectVariants"] as (File, String, Boolean) -> Unit
+@Suppress("UNCHECKED_CAST")
+val variantProblems = extra["variantProblems"] as (File, String, Set<String>) -> List<String>
+val variantVersions = stonecutter.versions.map { it.version }
+val variantSourceDirs = listOf("src/main/java", "src/test/java")
+
+// Switching versions renames the variant files so the live one is the version's. The Stonecutter processing
+// itself only rewrites contents, which is why the renames are a separate step after it.
+for (version in variantVersions) {
+    tasks.register("selectVariants$version") {
+        group = "stonecutter"
+        description = "Makes the $version variant of every version-variant class the live .java file"
+        notCompatibleWithConfigurationCache("renames source files in place")
+        // Declared so Gradle snapshots src/ again after the renames; without it a daemon keeps the old names
+        // and the next stonecutterPrepare skips the renamed files.
+        outputs.dirs(variantSourceDirs)
+        outputs.upToDateWhen { false }
+        doLast { variantSourceDirs.forEach { selectVariants(rootProject.file(it), version, false) } }
+    }
+}
+tasks.named("transformUnnamedVars") { mustRunAfter(variantVersions.map { "selectVariants$it" }) }
+tasks.named("restoreUnnamedVars") { mustRunAfter(variantVersions.map { "selectVariants$it" }) }
+afterEvaluate {
+    for (version in variantVersions) tasks.findByName("stonecutterSwitchTo$version")?.finalizedBy("selectVariants$version")
+}
+
+// Run before committing: src/ must hold the stored (vcs) version's variants.
+tasks.register("verifyVariants") {
+    group = "stonecutter"
+    description = "Fails if the live version variants in src/ are not the vcs version's"
+    notCompatibleWithConfigurationCache("reads source files")
+    doLast {
+        val vcs = Regex("""vcsVersion\s*=\s*"([^"]+)"""").find(rootProject.file("settings.gradle.kts").readText())!!.groupValues[1]
+        val problems = variantSourceDirs.flatMap { variantProblems(rootProject.file(it), vcs, variantVersions.toSet()) }
+        if (problems.isNotEmpty()) throw GradleException("Version variants are not in the layout for $vcs (run `Reset active project`):\n" + problems.joinToString("\n") { "  $it" })
+    }
 }

@@ -5,7 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [],
   "client": [
-    "v21_4.InputConstantsMixin"
+    "InputConstantsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

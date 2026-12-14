@@ -1,7 +1,7 @@
 package com.github.breadmoirai.oneclickcrafting.input;
 
 import com.github.breadmoirai.oneclickcrafting.mixin.KeyMappingAccessor;
-import com.mojang.blaze3d.platform.InputConstants;
+import com.github.breadmoirai.oneclickcrafting.input.keymappings.KeyTypes;
 import net.minecraft.client.KeyMapping;
 
 public class InputBindingImpl implements InputBinding<KeyMapping> {
@@ -39,6 +39,6 @@ public class InputBindingImpl implements InputBinding<KeyMapping> {
 
    @Override
    public void setKey(int keycode) {
-      this.bind.setKey(InputConstants.Type.KEYBOARD.getOrCreate(keycode));
+      this.bind.setKey(KeyTypes.KEYBOARD.getOrCreate(keycode));
    }
 }

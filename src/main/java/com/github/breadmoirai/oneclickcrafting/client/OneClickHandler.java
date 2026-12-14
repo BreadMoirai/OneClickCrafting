@@ -1,20 +1,21 @@
 package com.github.breadmoirai.oneclickcrafting.client;
 
+import com.github.breadmoirai.oneclickcrafting.input.screenkeys.ScreenKeys;
 import com.github.breadmoirai.oneclickcrafting.operation.OneClickOperation;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.gui.screens.Screen;
+
+import java.util.function.Predicate;
 
 import static com.github.breadmoirai.oneclickcrafting.client.OneClickCraftingMod.debug;
 
 public abstract class OneClickHandler {
-   /** Give up on a repeat that is still not ready after this many ticks (cf. the crafting handler's resync timeout). */
    private static final int REPEAT_READY_TIMEOUT_TICKS = 40;
 
-   /** What {@link #tryRepeat()} did. */
    protected enum RepeatAttempt {
-      /** A craft was started. */
       FIRED,
       /** Nothing was sent: the client does not yet see what it needs. Try again when it changes. */
       NOT_READY,
-      /** There is nothing left to repeat. */
       EXHAUSTED
    }
 
@@ -43,6 +44,22 @@ public abstract class OneClickHandler {
 
    public abstract void onInitialize();
 
+   protected final void attachToScreens(Predicate<Screen> accepts) {
+      ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+         if (!accepts.test(screen)) return;
+         ScreenEvents.afterTick(screen).register(screen2 -> onScreenTick());
+         ScreenKeys.onKeyPress(screen, key -> {
+            if (mod.input.repeatLast.guard(key)) return;
+            onRepeatKeyPressed();
+         });
+         ScreenEvents.remove(screen).register(screen2 -> onScreenClosed());
+      });
+   }
+
+   protected abstract void onScreenTick();
+
+   protected abstract void onScreenClosed();
+
    public final void tick() {
       if (!mod.input.repeatLast.isDown()) {
          isRepeating = false;
@@ -68,8 +85,8 @@ public abstract class OneClickHandler {
    }
 
    /**
-    * Starts repeating when the repeat key goes down. If a craft is still waiting on the server, it is not
-    * interrupted: marking the handler as repeating is enough for {@link #onCraftComplete()} to continue.
+    * A craft still waiting on the server is not interrupted: marking the handler as repeating is enough
+    * for {@link #onCraftComplete()} to continue.
     */
    protected void onRepeatKeyPressed() {
       if (isRepeating) return;
@@ -77,11 +94,6 @@ public abstract class OneClickHandler {
       if (!hasOp()) fireRepeatCraft();
    }
 
-   /**
-    * Called immediately after a craft cycle completes. If the repeat key is held and the
-    * initial delay has elapsed, fires the next craft without waiting for the next tick.
-    * Otherwise, resets state so {@link #tick()} can fire it once the delay elapses.
-    */
    protected void onCraftComplete() {
       debug("onCraftComplete: clearing op, isRepeating=" + isRepeating);
       debug("onCraftComplete: repeatDelayInitial = " + repeatDelayInitial);
@@ -102,10 +114,7 @@ public abstract class OneClickHandler {
       }
    }
 
-   /**
-    * Attempts one repeat craft using the last-selected recipe. Must not send anything unless it returns
-    * {@link RepeatAttempt#FIRED}. Implemented by each handler.
-    */
+   /** Must not send anything unless it returns {@link RepeatAttempt#FIRED}. */
    protected abstract RepeatAttempt tryRepeat();
 
    /**
@@ -145,7 +154,6 @@ public abstract class OneClickHandler {
     */
    protected abstract boolean canResumeRepeat();
 
-   /** Called just before a repeat resumes after running out; a handler can set up what it needs here. */
    protected void onRepeatResume() {
    }
 
@@ -180,7 +188,6 @@ public abstract class OneClickHandler {
       return this.op != null;
    }
 
-   /** Whether a craft is still in flight (waiting on the server or on the client to catch up). */
    public boolean isBusy() {
       return hasOp() || repeatPending;
    }
